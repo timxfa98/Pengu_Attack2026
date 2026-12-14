@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>penguattack2026 – Server-Statistiken</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#uebersicht">
+        <img src="logo.svg" alt="">
+        <span>penguattack<b>2026</b></span>
+      </a>
+      <nav class="nav" aria-label="Bereiche">
+        <a href="#uebersicht" data-nav="uebersicht">Übersicht</a>
+        <a href="#ranglisten" data-nav="ranglisten">Ranglisten</a>
+        <a href="#spieler" data-nav="spieler">Spieler</a>
+      </nav>
+      <label class="search">
+        <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/spyglass.png" alt="">
+        <input id="search" type="search" placeholder="Spieler suchen…" list="player-names" autocomplete="off">
+        <datalist id="player-names"></datalist>
+      </label>
+    </div>
+  </header>
+
+  <!-- ÜBERSICHT -->
+  <main id="view-uebersicht" class="view">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="dot"></span><span id="updated">Lade Daten…</span><span id="demo-badge" class="badge" hidden>Demo-Daten</span></p>
+        <h1>penguattack<span>2026</span></h1>
+        <p id="hero-sub" class="hero-sub"></p>
+      </div>
+      <img class="hero-logo" src="logo.svg" alt="">
+    </section>
+
+    <section>
+      <div id="hero-kpis" class="hero-kpis"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Hall of Fame</h2>
+        <p>Wer in welcher Disziplin vorne liegt</p>
+      </div>
+      <div id="awards" class="awards"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Gesamtstatistiken</h2>
+        <p>Was alle Spieler zusammen erreicht haben</p>
+      </div>
+      <div id="totals" class="groups"></div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3>Wer hat wie viel gespielt?</h3>
+        <div id="playtime-share"></div>
+      </div>
+      <div class="card">
+        <h3>Zurückgelegte Strecke</h3>
+        <div id="distance" class="bars"></div>
+      </div>
+      <div class="card">
+        <h3>Meist besiegte Mobs</h3>
+        <div id="top-killed" class="list"></div>
+      </div>
+      <div class="card">
+        <h3>Meist abgebaute Blöcke</h3>
+        <div id="top-mined" class="list"></div>
+      </div>
+      <div class="card">
+        <h3>Meist platzierte Blöcke</h3>
+        <div id="top-placed" class="list"></div>
+      </div>
+      <div class="card">
+        <h3>Häufigste Todesursachen</h3>
+        <div id="top-killed-by" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RANGLISTEN -->
+  <main id="view-ranglisten" class="view" hidden>
+    <div class="section-head page-head">
+      <h2>Ranglisten</h2>
+      <p>Eine Rangliste pro Kategorie – klick auf einen Spieler für sein Profil</p>
+    </div>
+    <div id="group-filter" class="chips"></div>
+    <div id="rankings" class="rankings"></div>
+  </main>
+
+  <!-- SPIELER -->
+  <main id="view-spieler" class="view" hidden>
+    <div class="section-head page-head">
+      <h2>Spieler</h2>
+      <p>Spieler auswählen oder oben suchen, um seine Statistiken zu sehen</p>
+    </div>
+    <div id="player-picker" class="picker"></div>
+    <div id="profile"></div>
+  </main>
+
+  <footer>penguattack2026 · Daten aus den Vanilla-Statistiken des Minecraft-Servers</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

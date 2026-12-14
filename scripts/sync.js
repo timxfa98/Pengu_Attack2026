@@ -1,0 +1,100 @@
+// Holt die Statistikdateien per FTP vom G-Portal-Server und schreibt daraus
+// public/data/stats.json, die das Dashboard anzeigt.
+//   node scripts/sync.js          -> echte Daten per FTP
+//   node scripts/sync.js --demo   -> Beispieldaten
+// FTP-Zugangsdaten kommen aus Umgebungsvariablen (lokal: .env, GitHub: Secrets).
+const fs = require('fs');
+const path = require('path');
+const { loadFromDisk, build } = require('../lib/stats');
+const { demoEntries } = require('../lib/demo');
+
+const ROOT = path.join(__dirname, '..');
+const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
+const CACHE = path.join(ROOT, '.cache');
+const OUT = path.join(ROOT, 'public', 'data', 'stats.json');
+
+// Lädt alle JSON-Dateien eines Ordners und übernimmt das Änderungsdatum,
+// damit "zuletzt aktiv" stimmt.
+async function downloadDir(client, remote, local, { optional = false } = {}) {
+  fs.mkdirSync(local, { recursive: true });
+  let files;
+  try {
+    files = (await client.list(remote)).filter((f) => f.isFile && f.name.endsWith('.json'));
+  } catch (err) {
+    if (optional) return console.warn(`  ${remote} nicht gefunden – übersprungen`);
+    throw err;
+  }
+  for (const f of files) {
+    const remoteFile = path.posix.join(remote, f.name);
+    const localFile = path.join(local, f.name);
+    await client.downloadTo(localFile, remoteFile);
+    const mtime = f.modifiedAt || (await client.lastMod(remoteFile).catch(() => null));
+    if (mtime) fs.utimesSync(localFile, mtime, mtime);
+  }
+}
+
+async function download() {
+  const { Client } = require('basic-ftp');
+  const { FTP_HOST, FTP_PORT, FTP_USER, FTP_PASSWORD, FTP_SECURE } = process.env;
+  if (!FTP_HOST || !FTP_USER || !FTP_PASSWORD) {
+    throw new Error('FTP_HOST, FTP_USER und FTP_PASSWORD müssen gesetzt sein (siehe .env.example)');
+  }
+
+  const client = new Client(30000);
+  try {
+    await client.access({
+      host: FTP_HOST,
+      port: Number(FTP_PORT || 21),
+      user: FTP_USER,
+      password: FTP_PASSWORD,
+      secure: FTP_SECURE === 'true',
+    });
+    fs.rmSync(CACHE, { recursive: true, force: true });
+    const world = path.posix.join(config.remoteDir, config.worldName);
+    await downloadDir(client, path.posix.join(world, 'stats'), path.join(CACHE, 'stats'));
+    await downloadDir(client, path.posix.join(world, 'advancements'), path.join(CACHE, 'advancements'), { optional: true });
+    for (const file of ['usercache.json', 'whitelist.json', 'ops.json']) {
+      await client.downloadTo(path.join(CACHE, file), path.posix.join(config.remoteDir, file)).catch(() => {});
+    }
+  } finally {
+    client.close();
+  }
+}
+
+// Fehlende Namen bei Mojang nachschlagen (klappt nur bei Premium-Accounts / online-mode)
+async function resolveNames(entries) {
+  for (const e of entries.filter((x) => !x.name)) {
+    try {
+      const res = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${e.uuid.replace(/-/g, '')}`);
+      if (res.ok) e.name = (await res.json()).name;
+    } catch {
+      // offline – dann bleibt die gekürzte UUID
+    }
+    e.name ||= e.uuid.slice(0, 8);
+  }
+  return entries;
+}
+
+async function sync({ demo = false } = {}) {
+  let entries;
+  if (demo) {
+    entries = demoEntries();
+  } else {
+    await download();
+    entries = await resolveNames(loadFromDisk(CACHE));
+  }
+  const data = { ...build(entries), demo, refreshSeconds: config.refreshSeconds };
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, JSON.stringify(data));
+  console.log(`  ${data.players.length} Spieler -> ${path.relative(ROOT, OUT)}`);
+  return data;
+}
+
+module.exports = { sync };
+
+if (require.main === module) {
+  sync({ demo: process.argv.includes('--demo') }).catch((err) => {
+    console.error('  Sync fehlgeschlagen:', err.message);
+    process.exit(1);
+  });
+}
