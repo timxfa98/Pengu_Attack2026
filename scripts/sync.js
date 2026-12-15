@@ -135,6 +135,7 @@ async function download() {
     for (const file of ['usercache.json', 'whitelist.json', 'ops.json']) {
       await client.downloadTo(path.join(CACHE, file), path.posix.join(root, file)).catch(() => {});
     }
+    if (process.env.SYNC_INSPECT || config.inspect) await require('./inspect').inspect(client, root, world);
   } finally {
     client.close();
   }
