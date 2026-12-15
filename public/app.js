@@ -193,7 +193,7 @@ function itemList(items, icon = blockIcon, n = 8) {
 // ---------- Übersicht ----------
 function renderOverview(animate) {
   const t = data.totals;
-  fill($('#hero-sub'), [
+  fill($('#hero-sub'), !t.players ? 'Noch keine Statistiken – sobald jemand auf dem Server gespielt hat, erscheinen sie hier.' : [
     el('b', {}, `${t.players} Spieler`), ' haben zusammen ',
     el('b', {}, value('playTicks', t.stats.playTicks)), ' gespielt und dabei ',
     el('b', {}, value('distanceCm', t.stats.distanceCm)), ' zurückgelegt.',
@@ -285,7 +285,8 @@ function renderPlayers(name) {
 
   fill($('#player-picker'), visible.length ? visible.map((p) => el('a', {
     class: `pick ${p === selected ? 'active' : ''}`, href: playerLink(p.name),
-  }, [head(p.name), el('span', {}, p.name)])) : el('p', { class: 'empty' }, `Kein Spieler gefunden für „${query}“`));
+  }, [head(p.name), el('span', {}, p.name)])) : el('p', { class: 'empty' },
+    data.players.length ? `Kein Spieler gefunden für „${query}“` : 'Noch keine Spieler auf dem Server gewesen.'));
 
   if (!selected) {
     fill($('#profile'), name ? el('p', { class: 'empty' }, `Spieler „${name}“ nicht gefunden.`) : []);
