@@ -43,7 +43,7 @@ const fmt = {
     const m = Math.floor((ticks % 72000) / 1200);
     return h ? `${nf.format(h)} h ${m} min` : `${m} min`;
   },
-  hours: (ticks) => nf1.format(ticks / 72000) + ' h',
+  hours: (ticks) => (ticks < 72000 ? Math.floor(ticks / 1200) + ' min' : nf1.format(ticks / 72000) + ' h'),
   dist: (cm) => (cm >= 100000 ? nf1.format(cm / 100000) + ' km' : nf.format(Math.round(cm / 100)) + ' m'),
   // Schaden wird in Zehntel-Lebenspunkten gezählt, 2 Lebenspunkte = 1 Herz
   hearts: (v) => nf.format(Math.round(v / 20)) + ' ♥',
