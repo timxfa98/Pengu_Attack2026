@@ -95,6 +95,8 @@ module.exports = { sync };
 if (require.main === module) {
   sync({ demo: process.argv.includes('--demo') }).catch((err) => {
     console.error('  Sync fehlgeschlagen:', err.message);
+    // Auf GitHub als Fehler-Hinweis ausgeben, damit er auch ohne Log-Ansicht sichtbar ist
+    if (process.env.GITHUB_ACTIONS) console.log(`::error title=Sync fehlgeschlagen::${err.message}`);
     process.exit(1);
   });
 }
