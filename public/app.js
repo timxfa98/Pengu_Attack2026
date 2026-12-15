@@ -210,13 +210,12 @@ function renderOverview(animate) {
     const p = leaderOf(key);
     if (!p || !p.stats[key]) return null;
     return el('a', { class: 'card award', href: playerLink(p.name), style: `--accent:${color(key)}` }, [
-      head(p.name),
-      el('div', {}, [
+      el('span', { class: 'avatar' }, [head(p.name), slot(tex(metrics[key].icon), 'sm')]),
+      el('div', { class: 'text' }, [
         el('div', { class: 'title' }, title),
         el('div', { class: 'who' }, p.name),
         el('div', { class: 'what' }, `${value(key, p.stats[key])} ${metrics[key].label}`),
       ]),
-      slot(tex(metrics[key].icon)),
     ]);
   }).filter(Boolean));
 

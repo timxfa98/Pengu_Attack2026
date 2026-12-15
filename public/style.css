@@ -60,7 +60,7 @@ img.px { image-rendering: pixelated; }
   background: repeating-linear-gradient(90deg, var(--grass) 0 12px, var(--grass-dark) 12px 16px, var(--grass) 16px 28px, #9bdc6a 28px 32px);
 }
 .topbar-inner {
-  max-width: 1240px;
+  max-width: 1480px;
   margin: 0 auto;
   padding: 12px 16px;
   display: flex;
@@ -100,7 +100,7 @@ img.px { image-rendering: pixelated; }
 .search:focus-within { border-color: var(--grass); }
 
 /* ---------- Layout ---------- */
-.view { max-width: 1240px; margin: 0 auto; padding: 8px 16px 48px; animation: fade .35s ease; }
+.view { max-width: 1480px; margin: 0 auto; padding: 8px 16px 48px; animation: fade .35s ease; }
 @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
 section { margin-top: 36px; }
 .section-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -170,22 +170,26 @@ h3 { font-family: var(--pixel); font-size: 19px; font-weight: 500; margin: 0 0 1
 .slot.lg img { width: 34px; height: 34px; }
 
 /* ---------- Hall of Fame ---------- */
-.awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .award { display: flex; gap: 14px; align-items: center; padding: 16px; cursor: pointer; transition: transform .15s; text-decoration: none; }
 .award:hover { transform: translateY(-3px); }
 .award .head { width: 52px; height: 52px; }
-.award .title { font-family: var(--pixel); font-size: 18px; color: var(--accent); }
-.award .who { font-weight: 600; }
+/* Item-Symbol als Abzeichen unten rechts auf dem Spielerkopf */
+.award .avatar { position: relative; flex: none; }
+.award .avatar .slot { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .6), 0 0 0 2px var(--accent); }
+.award .avatar .slot img { width: 18px; height: 18px; }
+.award .text { min-width: 0; }
+.award .title { font-family: var(--pixel); font-size: 16px; color: var(--accent); }
+.award .who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .award .what { color: var(--muted); font-size: 13px; }
-.award .slot { margin-left: auto; }
 
 /* ---------- Gruppen / Gesamtstatistik ---------- */
-.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
 .group h3 { display: flex; align-items: center; gap: 10px; color: var(--accent); }
 .group h3::before { content: ''; width: 10px; height: 10px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 .metric-row { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .04); }
 .metric-row:first-of-type { border-top: 0; }
-.metric-row .name { flex: 1; font-size: 14px; color: #c9ced6; }
+.metric-row .name { flex: 1; font-size: 14px; line-height: 1.25; color: #c9ced6; }
 .metric-row .val { font-family: var(--pixel); font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; }
 .metric-row .rank-tag { font-family: var(--pixel); font-size: 13px; color: var(--muted); min-width: 52px; text-align: right; }
 .metric-row .rank-tag.first { color: var(--gold); }
