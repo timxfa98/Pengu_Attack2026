@@ -33,6 +33,37 @@ async function downloadDir(client, remote, local, { optional = false } = {}) {
   }
 }
 
+// Ordner, in denen garantiert keine server.properties liegt – spart Zeit bei der Suche
+const SKIP_DIRS = new Set(['plugins', 'mods', 'logs', 'libraries', 'versions', 'cache', 'crash-reports', 'config',
+  'stats', 'advancements', 'playerdata', 'region', 'data', 'entities', 'poi', 'datapacks', 'DIM-1', 'DIM1']);
+
+// Hoster wie G-Portal legen den Server nicht immer direkt ins FTP-Hauptverzeichnis.
+// Deshalb suchen wir den Ordner mit der server.properties (max. 3 Ebenen tief).
+async function locateServer(client) {
+  const queue = [{ dir: config.remoteDir, depth: 0 }];
+  const seen = [];
+  while (queue.length && seen.length < 40) {
+    const { dir, depth } = queue.shift();
+    const entries = await client.list(dir).catch(() => null);
+    if (!entries) continue;
+    seen.push(`${dir} [${entries.map((e) => e.name + (e.isDirectory ? '/' : '')).join(', ')}]`);
+    if (entries.some((e) => e.isFile && e.name === 'server.properties')) return dir;
+    if (depth < 3) {
+      for (const e of entries) {
+        if (e.isDirectory && !e.name.startsWith('.') && !SKIP_DIRS.has(e.name)) queue.push({ dir: path.posix.join(dir, e.name), depth: depth + 1 });
+      }
+    }
+  }
+  throw new Error(`server.properties nicht gefunden. Gefunden: ${seen.slice(0, 4).join(' ')}`);
+}
+
+async function readLevelName(client, root) {
+  const file = path.join(CACHE, 'server.properties');
+  await client.downloadTo(file, path.posix.join(root, 'server.properties'));
+  const match = fs.readFileSync(file, 'utf8').match(/^level-name=(.*)$/m);
+  return (match && match[1].trim()) || config.worldName;
+}
+
 async function download() {
   const { Client } = require('basic-ftp');
   const { FTP_HOST, FTP_PORT, FTP_USER, FTP_PASSWORD, FTP_SECURE } = process.env;
@@ -50,11 +81,14 @@ async function download() {
       secure: FTP_SECURE === 'true',
     });
     fs.rmSync(CACHE, { recursive: true, force: true });
-    const world = path.posix.join(config.remoteDir, config.worldName);
+    fs.mkdirSync(CACHE, { recursive: true });
+    const root = await locateServer(client);
+    const world = path.posix.join(root, await readLevelName(client, root));
+    console.log(`${process.env.GITHUB_ACTIONS ? '::notice title=Sync::' : '  '}Server gefunden in "${root}", Welt: "${world}"`);
     await downloadDir(client, path.posix.join(world, 'stats'), path.join(CACHE, 'stats'));
     await downloadDir(client, path.posix.join(world, 'advancements'), path.join(CACHE, 'advancements'), { optional: true });
     for (const file of ['usercache.json', 'whitelist.json', 'ops.json']) {
-      await client.downloadTo(path.join(CACHE, file), path.posix.join(config.remoteDir, file)).catch(() => {});
+      await client.downloadTo(path.join(CACHE, file), path.posix.join(root, file)).catch(() => {});
     }
   } finally {
     client.close();
