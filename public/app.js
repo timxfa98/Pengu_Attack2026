@@ -19,6 +19,46 @@ const AWARDS = [
   ['elytraCm', 'Flugass'], ['logs', 'Holzfäller'], ['deaths', 'Pechvogel'], ['jumps', 'Känguru'],
   ['fishCaught', 'Angelprofi'], ['trades', 'Händlerseele'],
 ];
+// Eigene Erfolge: freigeschaltet, sobald `value(p)` das Ziel erreicht
+const TIERS = { bronze: 'var(--copper)', silber: 'var(--iron)', gold: 'var(--gold)', diamant: 'var(--diamond)' };
+const H = 72000; // Ticks pro Stunde
+const ACHIEVEMENTS = [
+  { title: 'Erste Schritte', desc: '10 Minuten gespielt', icon: 'block/oak_sapling', tier: 'bronze', key: 'playTicks', goal: H / 6, format: 'time' },
+  { title: 'Stammgast', desc: '10 Stunden gespielt', icon: 'item/clock_00', tier: 'silber', key: 'playTicks', goal: 10 * H, format: 'time' },
+  { title: 'Dauerbrenner', desc: '50 Stunden gespielt', icon: 'item/blaze_powder', tier: 'gold', key: 'playTicks', goal: 50 * H, format: 'time' },
+  { title: 'Wanderer', desc: '1 km zurückgelegt', icon: 'item/leather_boots', tier: 'bronze', key: 'distanceCm', goal: 1e5, format: 'dist' },
+  { title: 'Weltreisender', desc: '10 km zurückgelegt', icon: 'item/compass_00', tier: 'silber', key: 'distanceCm', goal: 1e6, format: 'dist' },
+  { title: 'Marathon', desc: '42,2 km zurückgelegt', icon: 'item/golden_boots', tier: 'gold', key: 'distanceCm', goal: 4.2195e6, format: 'dist' },
+  { title: 'Pilot', desc: '10 km mit der Elytra geflogen', icon: 'item/elytra', tier: 'diamant', key: 'elytraCm', goal: 1e6, format: 'dist' },
+  { title: 'Känguru', desc: '5.000 Sprünge', icon: 'item/rabbit_foot', tier: 'silber', key: 'jumps', goal: 5000 },
+  { title: 'Bergarbeiter', desc: '1.000 Blöcke abgebaut', icon: 'item/stone_pickaxe', tier: 'bronze', key: 'minedTotal', goal: 1000 },
+  { title: 'Tunnelgräber', desc: '10.000 Blöcke abgebaut', icon: 'item/iron_pickaxe', tier: 'silber', key: 'minedTotal', goal: 10000 },
+  { title: 'Erdbeweger', desc: '50.000 Blöcke abgebaut', icon: 'item/diamond_pickaxe', tier: 'gold', key: 'minedTotal', goal: 50000 },
+  { title: 'Handwerker', desc: '1.000 Blöcke platziert', icon: 'block/oak_planks', tier: 'bronze', key: 'placedTotal', goal: 1000 },
+  { title: 'Architekt', desc: '10.000 Blöcke platziert', icon: 'block/bricks', tier: 'gold', key: 'placedTotal', goal: 10000 },
+  { title: 'Glitzerfund', desc: 'Ein Diamanterz abgebaut', icon: 'item/diamond', tier: 'silber', key: 'diamonds', goal: 1 },
+  { title: 'Diamantenfieber', desc: '64 Diamanterze abgebaut', icon: 'block/diamond_block', tier: 'diamant', key: 'diamonds', goal: 64 },
+  { title: 'Netherit-Jäger', desc: '4 Antiken Schrott gefunden', icon: 'item/netherite_scrap', tier: 'gold', key: 'debris', goal: 4 },
+  { title: 'Holzfäller', desc: '500 Holz gefällt', icon: 'item/iron_axe', tier: 'bronze', key: 'logs', goal: 500 },
+  { title: 'Monsterjäger', desc: '100 Mobs besiegt', icon: 'item/iron_sword', tier: 'bronze', key: 'mobKills', goal: 100 },
+  { title: 'Schlächter', desc: '1.000 Mobs besiegt', icon: 'item/diamond_sword', tier: 'gold', key: 'mobKills', goal: 1000 },
+  { title: 'Bossbezwinger', desc: 'Einen Boss besiegt', icon: 'item/nether_star', tier: 'diamant', key: 'bossKills', goal: 1 },
+  { title: 'Unverwundbar', desc: '5 Stunden gespielt, ohne zu sterben', icon: 'item/totem_of_undying', tier: 'diamant',
+    value: (p) => (p.stats.deaths ? 0 : p.stats.playTicks), goal: 5 * H, format: 'time' },
+  { title: 'Pechvogel', desc: '25 Mal gestorben', icon: 'item/bone', tier: 'bronze', key: 'deaths', goal: 25 },
+  { title: 'Angler', desc: '25 Fische geangelt', icon: 'item/fishing_rod', tier: 'bronze', key: 'fishCaught', goal: 25 },
+  { title: 'Züchter', desc: '25 Tiere gezüchtet', icon: 'item/wheat', tier: 'bronze', key: 'animalsBred', goal: 25 },
+  { title: 'Händler', desc: '50 Mal mit Dorfbewohnern gehandelt', icon: 'item/emerald', tier: 'silber', key: 'trades', goal: 50 },
+  { title: 'Naschkatze', desc: '10 Kuchenstücke gegessen', icon: 'item/cake', tier: 'bronze', key: 'cake', goal: 10 },
+  { title: 'Sammler', desc: '25 Fortschritte erzielt', icon: 'item/knowledge_book', tier: 'silber', key: 'advancements', goal: 25 },
+  { title: 'Questanfänger', desc: 'Erste Quest abgeschlossen', icon: 'item/writable_book', tier: 'bronze', key: 'quests', goal: 1, modpack: true },
+  { title: 'Questmeister', desc: '50 Quests abgeschlossen', icon: 'item/written_book', tier: 'gold', key: 'quests', goal: 50, modpack: true },
+  { title: 'Questlegende', desc: '200 Quests abgeschlossen', icon: 'item/enchanted_book', tier: 'diamant', key: 'quests', goal: 200, modpack: true },
+];
+const achievementValue = (a, p) => (a.value ? a.value(p) : p.stats[a.key] || 0);
+const achievementsOf = (p) => ACHIEVEMENTS.filter((a) => !a.modpack || data.modpack)
+  .map((a) => ({ ...a, current: achievementValue(a, p), done: achievementValue(a, p) >= a.goal }));
+
 // Minecraft-Köpfe für Mobs (MHF = offizielle Mob-Köpfe von Mojang)
 const MOB_HEADS = {
   zombie: 'Zombie', skeleton: 'Skeleton', creeper: 'Creeper', spider: 'Spider', cave_spider: 'CaveSpider',
@@ -56,7 +96,8 @@ const fmt = {
     const days = Math.round(min / 1440);
     return days === 1 ? 'vor 1 Tag' : `vor ${days} Tagen`;
   },
-  name: (id) => id.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+  // Deutsche Namen kommen aus den Daten, Mod-IDs ("create:cogwheel") werden lesbar gemacht
+  name: (id, kind = 'items') => data.names?.[kind]?.[id] || id.split(':').pop().replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
 };
 const value = (key, v) => fmt[metrics[key].format](v);
 const color = (key) => GROUP_COLORS[metrics[key].group];
@@ -99,7 +140,34 @@ function blockCandidates(id) {
   return [`block/${id}`, `block/${id}_side`, `block/${id}_front`, `item/${id}`, `block/${id}_top`,
     `block/${base}`, `block/${base}_planks`, `block/${base}s`];
 }
+// Für Mod-Blöcke gibt es keine Texturen im CDN: Pixel-Symbol mit Farbe aus dem Namen erzeugen
+const genCache = {};
+function genIcon(id) {
+  if (!genCache[id]) {
+    let hash = 0;
+    for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+    const c = document.createElement('canvas');
+    c.width = c.height = 8;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = `hsl(${Math.abs(hash) % 360} 45% 48%)`;
+    ctx.fillRect(0, 0, 8, 8);
+    for (let i = 0; i < 64; i++) {
+      hash = (hash * 1103515245 + 12345) | 0;
+      const shade = ((hash >>> 16) % 5) - 2;
+      if (!shade) continue;
+      ctx.fillStyle = shade > 0 ? `rgba(255,255,255,${shade * 0.1})` : `rgba(0,0,0,${-shade * 0.14})`;
+      ctx.fillRect(i % 8, Math.floor(i / 8), 1, 1);
+    }
+    genCache[id] = c.toDataURL();
+  }
+  return el('img', { src: genCache[id], alt: '' });
+}
+
 function blockIcon(id) {
+  if (id.includes(':')) {
+    if (!id.startsWith('minecraft:')) return slot(genIcon(id), 'sm');
+    id = id.slice(10);
+  }
   const list = blockCandidates(id);
   let i = texHit.get(id) ?? 0;
   const img = el('img', { src: TEX + list[i] + '.png', alt: '' });
@@ -185,9 +253,63 @@ function distanceBars(distance) {
 
 function itemList(items, icon = blockIcon, n = 8) {
   if (!items.length) return el('p', { class: 'empty' }, 'Noch keine Daten');
+  const kind = icon === mobIcon ? 'entities' : 'items';
   return items.slice(0, n).map((b) => el('div', { class: 'list-row' }, [
-    icon(b.id), el('span', { class: 'name' }, fmt.name(b.id)), el('span', { class: 'num' }, fmt.compact(b.count)),
+    icon(b.id), el('span', { class: 'name' }, fmt.name(b.id, kind)), el('span', { class: 'num' }, fmt.compact(b.count)),
   ]));
+}
+
+// ---------- Live-Feed ----------
+const FEED_TEXT = {
+  advancement: ['hat den Fortschritt', 'erzielt', 'Fortschritte'],
+  quest: ['hat die Quest', 'abgeschlossen', 'Quests'],
+  chapter: ['hat das Kapitel', 'komplett abgeschlossen', 'Kapitel'],
+};
+const playerByUuid = (uuid) => data.players.find((p) => p.uuid === uuid);
+
+// Mehrere Ereignisse derselben Person kurz hintereinander zu einem Eintrag zusammenfassen
+function groupFeed(events) {
+  const groups = [];
+  for (const ev of events) {
+    const who = ev.uuid || ev.team?.name;
+    const last = groups[groups.length - 1];
+    if (last && last.who === who && last.kind === ev.kind && last.t - ev.t < 5 * 60000) last.items.push(ev);
+    else groups.push({ who, kind: ev.kind, t: ev.t, items: [ev], uuid: ev.uuid, team: ev.team });
+  }
+  return groups;
+}
+
+function feedList(events, limit) {
+  const groups = groupFeed(events).slice(0, limit);
+  if (!groups.length) return el('p', { class: 'empty' }, 'Noch nichts passiert – sobald jemand Fortschritte oder Quests schafft, steht es hier.');
+  return groups.map((g) => {
+    const p = g.uuid && playerByUuid(g.uuid);
+    const [before, after, plural] = FEED_TEXT[g.kind];
+    const first = g.items[0];
+    const icon = g.kind === 'advancement' ? slot(tex(first.icon), 'sm') : blockIcon(first.icon || 'minecraft:book');
+    const titles = g.items.slice(0, 3).map((i) => i.title).join(', ') + (g.items.length > 3 ? ` +${g.items.length - 3}` : '');
+    return el('div', { class: `feed-row feed-${g.kind}` }, [
+      p ? el('a', { href: playerLink(p.name) }, head(p.name))
+        : el('span', { class: 'team-dot', style: `background:${g.team?.color || 'var(--grass)'}` }),
+      el('div', { class: 'feed-text' }, [
+        p ? el('a', { class: 'who', href: playerLink(p.name) }, p.name) : el('b', {}, g.team?.name || 'Jemand'),
+        g.items.length === 1 ? [` ${before} `, el('b', { class: 'what' }, first.title), ` ${after}`]
+          : [` hat ${g.items.length} ${plural} ${after.replace('komplett ', '')}: `, el('b', { class: 'what' }, titles)],
+        g.kind === 'quest' && g.items.length === 1 && first.detail ? el('span', { class: 'muted' }, ` · ${first.detail}`) : null,
+      ]),
+      icon,
+      el('span', { class: 'feed-time', title: new Date(g.t).toLocaleString('de-DE') }, fmt.ago(g.t)),
+    ]);
+  });
+}
+
+let feedLimit = 10;
+function renderFeed() {
+  const total = groupFeed(data.feed).length;
+  fill($('#feed'), [
+    feedList(data.feed, feedLimit),
+    total > feedLimit ? el('button', { class: 'more', onclick: () => { feedLimit += 20; renderFeed(); } }, `▼ Mehr anzeigen (${total - feedLimit} weitere)`) : null,
+  ]);
 }
 
 // ---------- Übersicht ----------
@@ -205,6 +327,8 @@ function renderOverview(animate) {
     kpiBig('minedTotal', t.stats.minedTotal, `${t.uniqueBlocksMined} verschiedene Blockarten`, animate),
     kpiBig('placedTotal', t.stats.placedTotal, `${fmt.num(t.stats.crafted)} Items gecraftet`, animate),
   ]);
+
+  renderFeed();
 
   fill($('#awards'), AWARDS.filter(([key]) => metrics[key]).map(([key, title]) => {
     const p = leaderOf(key);
@@ -276,6 +400,87 @@ function renderRankings() {
   }));
 }
 
+// ---------- Modpack ----------
+function statCard(label, valueText, sub, accent, iconNode) {
+  return el('div', { class: 'card kpi-big', style: `--accent:${accent}` }, [
+    el('div', { class: 'top' }, [el('span', { class: 'label' }, label), iconNode]),
+    el('div', { class: 'value' }, valueText),
+    sub ? el('div', { class: 'sub' }, sub) : null,
+  ]);
+}
+
+const percent = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+function renderModpack() {
+  const mp = data.modpack;
+  if (!mp) {
+    fill($('#modpack'), el('p', { class: 'empty' }, 'Auf diesem Server wurden keine Modpack-Daten (FTB Quests/Teams) gefunden.'));
+    return;
+  }
+  const members = (t) => t.members.map(playerByUuid).filter(Boolean);
+  const mods = data.totals.byMod.filter((m) => m.mod !== 'minecraft');
+
+  fill($('#modpack'), [
+    el('div', { class: 'section-head page-head' }, [el('h2', {}, mp.name), el('p', {}, 'Quests, Teams und Chunks aus FTB Quests, FTB Teams und FTB Chunks')]),
+    el('div', { class: 'hero-kpis' }, [
+      statCard('Quests abgeschlossen', fmt.num(mp.questsDone), `von ${fmt.num(mp.totalQuests)} Quests im Modpack (alle Teams zusammen)`, 'var(--amethyst)', slot(tex('item/written_book'))),
+      statCard('Kapitel', fmt.num(mp.totalChapters), `${mp.chapters.filter((c) => c.started).length} davon angefangen`, 'var(--gold)', slot(tex('item/book'))),
+      statCard('Teams', fmt.num(mp.teams.length), `${mp.teams.filter((t) => t.type === 'party').length} gemeinsame Teams`, 'var(--diamond)', slot(tex('item/name_tag'))),
+      statCard('Chunks beansprucht', fmt.num(mp.claimed), `${fmt.num(mp.forceLoaded)} dauerhaft geladen`, 'var(--emerald)', slot(tex('item/filled_map'))),
+    ]),
+
+    el('section', {}, [
+      el('div', { class: 'section-head' }, [el('h2', {}, 'Teams'), el('p', {}, 'Quest-Fortschritt und Gebiete pro Team')]),
+      el('div', { class: 'teams' }, mp.teams.map((t, i) => el('div', { class: 'card team', style: `--accent:${t.color}` }, [
+        el('div', { class: 'team-head' }, [
+          el('span', { class: `pos pos-${i + 1}` }, `#${i + 1}`),
+          el('div', { style: 'flex:1;min-width:0' }, [el('h3', {}, t.name), el('div', { class: 'muted small' }, t.type === 'party' ? `Team mit ${t.members.length} Spielern` : 'Einzelspieler')]),
+          el('div', { class: 'team-heads' }, members(t).map((p) => el('a', { href: playerLink(p.name), title: p.name }, head(p.name)))),
+        ]),
+        el('div', { class: 'bar-row' }, [
+          el('span', {}, `${fmt.num(t.questsDone)} von ${fmt.num(mp.totalQuests)} Quests`),
+          el('span', { class: 'num' }, percent(t.questsDone, mp.totalQuests) + ' %'),
+          el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${percent(t.questsDone, mp.totalQuests)}%;--accent:${t.color}` })),
+        ]),
+        el('div', { class: 'team-stats' }, [
+          el('span', {}, [el('b', {}, fmt.num(t.chaptersDone)), ' Kapitel komplett']),
+          el('span', {}, [el('b', {}, fmt.num(t.claimed)), t.maxClaims ? ` / ${t.maxClaims}` : '', ' Chunks']),
+          el('span', {}, [el('b', {}, fmt.num(t.forceLoaded)), ' geladen']),
+          t.lastQuest ? el('span', {}, ['Letzte Quest ', el('b', {}, fmt.ago(t.lastQuest))]) : null,
+        ]),
+      ]))),
+    ]),
+
+    el('section', { class: 'grid-3 modpack-grid' }, [
+      el('div', { class: 'card chapters' }, [
+        el('h3', {}, 'Kapitel-Fortschritt'),
+        el('p', { class: 'muted small' }, 'Balken = bestes Team in diesem Kapitel'),
+        el('div', { class: 'bars' }, mp.chapters.map((c) => el('div', { class: 'chapter-row' }, [
+          blockIcon(c.icon || 'minecraft:book'),
+          el('div', { class: 'bar-row', style: 'flex:1' }, [
+            el('span', {}, c.title),
+            el('span', { class: 'num' }, c.best && c.best.done ? `${c.best.done}/${c.total} · ${c.best.team}` : `0/${c.total}`),
+            el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${percent(c.best?.done || 0, c.total)}%;--accent:${c.best?.color || 'var(--amethyst)'}` })),
+          ]),
+        ]))),
+      ]),
+      el('div', { class: 'card' }, [
+        el('h3', {}, 'Zuletzt abgeschlossene Quests'),
+        el('div', { class: 'feed' }, feedList(data.feed.filter((e) => e.kind !== 'advancement'), 15)),
+      ]),
+      el('div', { class: 'card' }, [
+        el('h3', {}, 'Mods nach Blöcken'),
+        el('p', { class: 'muted small' }, 'Abgebaute, platzierte und gecraftete Dinge aus Mods'),
+        mods.length ? el('div', { class: 'list' }, mods.slice(0, 12).map((m) => el('div', { class: 'list-row' }, [
+          slot(genIcon(m.mod), 'sm'),
+          el('span', { class: 'name' }, fmt.name(m.mod)),
+          el('span', { class: 'muted small' }, `${fmt.compact(m.mined)} ⛏ · ${fmt.compact(m.placed)} ▣ · ${fmt.compact(m.crafted)} ⚒`),
+        ]))) : el('p', { class: 'empty' }, 'Noch keine Blöcke aus Mods abgebaut oder platziert.'),
+      ]),
+    ]),
+  ]);
+}
+
 // ---------- Spieler ----------
 function renderPlayers(name) {
   const query = $('#search').value.trim().toLowerCase();
@@ -293,8 +498,12 @@ function renderPlayers(name) {
   }
   const p = selected;
   const n = data.players.length;
-  const titles = AWARDS.filter(([key]) => metrics[key] && p.stats[key] > 0 && leaderOf(key) === p);
-  const firsts = Object.keys(metrics).filter((k) => ranks[k][p.uuid] === 1 && p.stats[k] > 0).length;
+  // Titel aus der Hall of Fame: Spieler muss alleine oder gleichauf vorne liegen
+  const titles = AWARDS.filter(([key]) => metrics[key] && p.stats[key] > 0 && ranks[key][p.uuid] === 1);
+  const crowns = data.metrics.filter((m) => ranks[m.key][p.uuid] === 1 && p.stats[m.key] > 0);
+  const firsts = crowns.length;
+  const achievements = achievementsOf(p);
+  const unlocked = achievements.filter((a) => a.done);
   const share = (key) => Math.round((p.stats[key] / Math.max(data.totals.stats[key], 1)) * 100);
   const sub = (key) => `Platz ${ranks[key][p.uuid]} von ${n} · ${share(key)} % vom Server`;
 
@@ -306,16 +515,59 @@ function renderPlayers(name) {
       body,
       el('div', {}, [
         el('h2', {}, p.name),
-        el('p', { class: 'muted' }, `Zuletzt aktiv ${fmt.ago(p.lastSeen)} · ${p.stats.sessions} Logins · ${p.stats.advancements} Fortschritte`),
+        el('p', { class: 'muted' }, [
+          `Zuletzt aktiv ${fmt.ago(p.lastSeen)} · ${p.stats.sessions} Logins · ${p.stats.advancements} Fortschritte`,
+          p.team ? [' · Team ', el('b', { style: `color:${p.team.color}` }, p.team.name), ` (${p.stats.quests} Quests)`] : null,
+        ]),
         el('div', { class: 'badges' }, [
-          firsts ? el('span', { class: 'pbadge', style: '--accent:var(--gold)' }, [tex('item/gold_ingot'), `${firsts}× Platz 1`]) : null,
           ...titles.map(([key, title]) => el('span', { class: 'pbadge', style: `--accent:${color(key)}` }, [tex(metrics[key].icon), title])),
+          firsts ? el('span', { class: 'pbadge', style: '--accent:var(--gold)' }, [tex('item/gold_ingot'), `${firsts}× Platz 1`]) : null,
+          el('span', { class: 'pbadge', style: '--accent:var(--amethyst)' }, [tex('item/experience_bottle'), `${unlocked.length}/${achievements.length} Erfolge`]),
         ]),
       ]),
     ]),
     el('div', { class: 'profile-kpis' }, ['playTicks', 'distanceCm', 'minedTotal', 'placedTotal'].map((k) => kpiBig(k, p.stats[k], sub(k)))),
+
+    el('section', {}, [
+      el('div', { class: 'section-head' }, [el('h2', {}, 'Titel & Abzeichen'), el('p', {}, 'Für Platz 1 in der Hall of Fame und in einzelnen Kategorien')]),
+      titles.length ? el('div', { class: 'awards' }, titles.map(([key, title]) => el('div', { class: 'card award earned', style: `--accent:${color(key)}` }, [
+        el('span', { class: 'avatar' }, [slot(tex(metrics[key].icon), 'lg'), el('span', { class: 'crown' }, '♛')]),
+        el('div', { class: 'text' }, [
+          el('div', { class: 'title' }, title),
+          el('div', { class: 'what' }, `Platz 1 · ${value(key, p.stats[key])} ${metrics[key].label}`),
+        ]),
+      ]))) : el('p', { class: 'empty' }, 'Noch kein Hall-of-Fame-Titel – überhol jemanden in einer Kategorie, dann gehört er dir.'),
+      crowns.length ? el('div', { class: 'card crowns' }, [
+        el('h3', {}, `Nr. 1 in ${crowns.length} ${crowns.length === 1 ? 'Kategorie' : 'Kategorien'}`),
+        el('div', { class: 'chips' }, crowns.map((m) => el('a', { class: 'pbadge', href: '#ranglisten', style: `--accent:${GROUP_COLORS[m.group]}` }, [
+          tex(m.icon), `${m.label}: ${value(m.key, p.stats[m.key])}`,
+        ]))),
+      ]) : null,
+    ]),
+
+    el('section', {}, [
+      el('div', { class: 'section-head' }, [el('h2', {}, 'Erfolge'), el('p', {}, `${unlocked.length} von ${achievements.length} freigeschaltet`)]),
+      el('div', { class: 'achievements' }, [...unlocked, ...achievements.filter((a) => !a.done)].map((a) => {
+        const fmtA = a.format ? fmt[a.format] : fmt.num;
+        return el('div', { class: `card achievement ${a.done ? 'done' : 'locked'}`, style: `--accent:${TIERS[a.tier]}` }, [
+          slot(tex(a.icon), 'lg'),
+          el('div', { class: 'text' }, [
+            el('div', { class: 'title' }, [a.title, el('span', { class: 'tier' }, a.tier)]),
+            el('div', { class: 'what' }, a.desc),
+            a.done ? el('div', { class: 'got' }, '✔ Freigeschaltet')
+              : el('div', { class: 'bar-row' }, [
+                el('span', { class: 'num' }, `${fmtA(Math.min(a.current, a.goal))} / ${fmtA(a.goal)}`),
+                el('span', { class: 'num' }, percent(Math.min(a.current, a.goal), a.goal) + ' %'),
+                el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${percent(Math.min(a.current, a.goal), a.goal)}%` })),
+              ]),
+          ]),
+        ]);
+      })),
+    ]),
+
     el('section', {}, [el('div', { class: 'groups' }, groupCards(p.stats, p))]),
     el('section', { class: 'grid-3' }, [
+      el('div', { class: 'card' }, [el('h3', {}, 'Letzte Aktivitäten'), el('div', { class: 'feed' }, feedList(p.recent || [], 10))]),
       el('div', { class: 'card' }, [el('h3', {}, 'Strecke nach Art'), el('div', { class: 'bars' }, distanceBars(p.distance))]),
       el('div', { class: 'card' }, [el('h3', {}, 'Meist abgebaut'), el('div', { class: 'list' }, itemList(p.topMined))]),
       el('div', { class: 'card' }, [el('h3', {}, 'Meist platziert'), el('div', { class: 'list' }, itemList(p.topPlaced))]),
@@ -327,14 +579,16 @@ function renderPlayers(name) {
 }
 
 // ---------- Navigation ----------
-const VIEWS = ['uebersicht', 'ranglisten', 'spieler'];
+const VIEWS = ['uebersicht', 'ranglisten', 'spieler', 'modpack'];
 function route() {
   if (!data) return;
   const [view, arg] = location.hash.slice(1).split('/');
   const current = VIEWS.includes(view) ? view : 'uebersicht';
   for (const v of VIEWS) $('#view-' + v).hidden = v !== current;
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === current));
+  $('[data-nav="modpack"]').hidden = !data.modpack;
   if (current === 'ranglisten') renderRankings();
+  if (current === 'modpack') renderModpack();
   if (current === 'spieler') renderPlayers(arg && decodeURIComponent(arg));
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo({ top: 0 }); });

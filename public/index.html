@@ -21,6 +21,7 @@
         <a href="#uebersicht" data-nav="uebersicht">Übersicht</a>
         <a href="#ranglisten" data-nav="ranglisten">Ranglisten</a>
         <a href="#spieler" data-nav="spieler">Spieler</a>
+        <a href="#modpack" data-nav="modpack" hidden>Modpack</a>
       </nav>
       <label class="search">
         <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/spyglass.png" alt="">
@@ -43,6 +44,14 @@
 
     <section>
       <div id="hero-kpis" class="hero-kpis"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2><span class="live-dot"></span>Live-Feed</h2>
+        <p>Was gerade auf dem Server passiert ist – Fortschritte und Quests</p>
+      </div>
+      <div id="feed" class="card feed"></div>
     </section>
 
     <section>
@@ -107,6 +116,11 @@
     </div>
     <div id="player-picker" class="picker"></div>
     <div id="profile"></div>
+  </main>
+
+  <!-- MODPACK -->
+  <main id="view-modpack" class="view" hidden>
+    <div id="modpack"></div>
   </main>
 
   <footer>penguattack2026 · Daten aus den Vanilla-Statistiken des Minecraft-Servers</footer>

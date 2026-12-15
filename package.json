@@ -11,7 +11,8 @@
     "sync:demo": "node scripts/sync.js --demo"
   },
   "dependencies": {
-    "basic-ftp": "5.0.5"
+    "basic-ftp": "5.0.5",
+    "json5": "2.2.3"
   },
   "engines": {
     "node": ">=22"

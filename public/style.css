@@ -176,8 +176,8 @@ h3 { font-family: var(--pixel); font-size: 19px; font-weight: 500; margin: 0 0 1
 .award .head { width: 52px; height: 52px; }
 /* Item-Symbol als Abzeichen unten rechts auf dem Spielerkopf */
 .award .avatar { position: relative; flex: none; }
-.award .avatar .slot { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .6), 0 0 0 2px var(--accent); }
-.award .avatar .slot img { width: 18px; height: 18px; }
+.award .avatar .slot.sm { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .6), 0 0 0 2px var(--accent); }
+.award .avatar .slot.sm img { width: 18px; height: 18px; }
 .award .text { min-width: 0; }
 .award .title { font-family: var(--pixel); font-size: 16px; color: var(--accent); }
 .award .who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -309,4 +309,72 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Live-Feed ---------- */
+.live-dot { display: inline-block; width: 12px; height: 12px; margin-right: 12px; background: var(--redstone); box-shadow: 0 0 12px var(--redstone); animation: pulse 1.6s infinite; vertical-align: 3px; }
+.feed { display: grid; gap: 2px; padding: 8px 12px; }
+.card.feed { padding: 10px 14px; }
+.feed-row { display: grid; grid-template-columns: 36px 1fr auto auto; gap: 12px; align-items: center; padding: 8px 4px; border-top: 1px solid rgba(255, 255, 255, .04); font-size: 14px; }
+.feed-row:first-child { border-top: 0; }
+.feed-row .head { width: 36px; height: 36px; }
+.feed-row a { text-decoration: none; }
+.feed-text { min-width: 0; line-height: 1.4; color: #c9ced6; }
+.feed-text .who, .feed-text > b:first-child { color: var(--text); font-weight: 600; }
+.feed-text .who:hover { color: var(--grass); }
+.feed-advancement .what { color: var(--grass); }
+.feed-quest .what { color: var(--amethyst); }
+.feed-chapter .what { color: var(--gold); }
+.feed-time { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.team-dot { width: 36px; height: 36px; clip-path: var(--notch-sm); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .3); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* ---------- Modpack ---------- */
+.teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.team { border-top: 4px solid var(--accent); }
+.team-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.team-head h3 { margin: 0; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-heads { display: flex; }
+.team-heads .head { width: 30px; height: 30px; margin-left: -6px; box-shadow: 0 0 0 2px var(--bg); }
+.team-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.team-stats b { color: var(--text); font-weight: 600; }
+.modpack-grid { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+.chapter-row { display: flex; align-items: center; gap: 12px; }
+.chapters .bars { max-height: 560px; overflow-y: auto; padding-right: 6px; }
+
+/* ---------- Titel, Abzeichen & Erfolge ---------- */
+.award.earned { cursor: default; }
+.award.earned:hover { transform: none; }
+.award .crown { position: absolute; top: -12px; right: -8px; color: var(--gold); font-size: 20px; text-shadow: 0 2px 0 #000, 0 0 10px rgba(245, 197, 66, .6); }
+.crowns { margin-top: 16px; }
+.crowns .chips { margin: 0; }
+.crowns .pbadge { text-decoration: none; }
+.achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.achievement { display: flex; gap: 14px; align-items: flex-start; padding: 14px; }
+.achievement .text { flex: 1; min-width: 0; }
+.achievement .title { font-family: var(--pixel); font-size: 17px; display: flex; justify-content: space-between; gap: 8px; }
+.achievement .tier { font: 600 11px Inter, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); padding-top: 4px; }
+.achievement .what { color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
+.achievement .got { color: var(--emerald); font-size: 13px; font-weight: 600; }
+.achievement .bar-row { font-size: 12px; }
+.achievement.done { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .05), inset 0 -4px 0 rgba(0, 0, 0, .25), inset 0 0 30px color-mix(in srgb, var(--accent) 14%, transparent); }
+.achievement.done .title { color: var(--accent); }
+.achievement.locked .slot img { filter: grayscale(1) brightness(.55); }
+.achievement.locked .title { color: #b5bbc4; }
+
+@media (max-width: 560px) {
+  .feed-row { grid-template-columns: 32px 1fr auto; }
+  .feed-row .slot { display: none; }
+  .feed-row .head, .team-dot { width: 32px; height: 32px; }
+  .teams, .modpack-grid { grid-template-columns: 1fr; }
+}
+
+/* Handy: Logo + Suche in einer Zeile, darunter die Reiter über die volle Breite */
+@media (max-width: 560px) {
+  .topbar-inner { gap: 10px; }
+  .search { order: 1; flex: 1; width: auto; }
+  .nav { order: 2; width: 100%; margin-left: 0; justify-content: space-between; gap: 2px; }
+  .nav a { padding: 7px 8px; font-size: 14px; }
+  .hero h1 { font-size: clamp(26px, 9.2vw, 48px); }
 }

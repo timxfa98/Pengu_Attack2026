@@ -5,13 +5,15 @@
 // FTP-Zugangsdaten kommen aus Umgebungsvariablen (lokal: .env, GitHub: Secrets).
 const fs = require('fs');
 const path = require('path');
-const { loadFromDisk, build } = require('../lib/stats');
-const { demoEntries } = require('../lib/demo');
+const { loadFromDisk, build, makeNamer } = require('../lib/stats');
+const { readModpack } = require('../lib/modpack');
+const { demoEntries, demoModpack } = require('../lib/demo');
 
 const ROOT = path.join(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
 const CACHE = path.join(ROOT, '.cache');
 const OUT = path.join(ROOT, 'public', 'data', 'stats.json');
+const LANG_URL = 'https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/lang/de_de.json';
 
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
 
@@ -99,6 +101,29 @@ async function readLevelName(client, root) {
   return (match && match[1].trim()) || config.worldName;
 }
 
+// Lädt alle .json5-Dateien eines Ordners samt Unterordnern (fehlende Ordner werden übersprungen)
+async function downloadTree(client, remote, local) {
+  const entries = await client.list(remote).catch(() => null);
+  if (!entries) return;
+  fs.mkdirSync(local, { recursive: true });
+  for (const e of entries) {
+    if (e.isDirectory) await downloadTree(client, path.posix.join(remote, e.name), path.join(local, e.name));
+    else if (e.name.endsWith('.json5')) await client.downloadTo(path.join(local, e.name), path.posix.join(remote, e.name));
+  }
+}
+
+// Deutsche Minecraft-Sprachdatei für Block-, Mob- und Fortschrittsnamen
+async function loadLang() {
+  try {
+    const res = await fetch(LANG_URL);
+    if (res.ok) return await res.json();
+  } catch {
+    // ohne Übersetzung geht es auch – dann englische IDs
+  }
+  console.warn('  Sprachdatei nicht geladen – Namen bleiben englisch');
+  return {};
+}
+
 async function download() {
   const { Client } = require('basic-ftp');
   const { FTP_HOST, FTP_PORT, FTP_USER, FTP_PASSWORD, FTP_SECURE } = process.env;
@@ -135,7 +160,21 @@ async function download() {
     for (const file of ['usercache.json', 'whitelist.json', 'ops.json']) {
       await client.downloadTo(path.join(CACHE, file), path.posix.join(root, file)).catch(() => {});
     }
-    if (process.env.SYNC_INSPECT || config.inspect) await require('./inspect').inspect(client, root, world);
+    // FTB-Modpack: Quests, Teams und Chunks (nur wenn vorhanden)
+    if (worldEntries.includes('ftbquests') || worldEntries.includes('ftbteams')) {
+      const ftb = path.join(CACHE, 'ftb');
+      const quests = path.posix.join(root, 'config', 'ftbquests', 'quests');
+      for (const [remote, local] of [
+        [path.posix.join(quests, 'chapters'), 'chapters'],
+        [path.posix.join(quests, 'lang', 'en_us'), 'lang'],
+        [path.posix.join(world, 'ftbquests'), 'progress'],
+        [path.posix.join(world, 'ftbteams', 'player'), 'teams/player'],
+        [path.posix.join(world, 'ftbteams', 'party'), 'teams/party'],
+        [path.posix.join(world, 'ftbchunks'), 'chunks'],
+      ]) {
+        await downloadTree(client, remote, path.join(ftb, local));
+      }
+    }
   } finally {
     client.close();
   }
@@ -156,14 +195,20 @@ async function resolveNames(entries) {
 }
 
 async function sync({ demo = false } = {}) {
+  const lang = await loadLang();
+  const namer = makeNamer(lang);
   let entries;
+  let modpack = null;
   if (demo) {
     entries = demoEntries();
+    modpack = demoModpack();
   } else {
     await download();
     entries = await resolveNames(loadFromDisk(CACHE));
+    const ftb = path.join(CACHE, 'ftb');
+    if (fs.existsSync(ftb)) modpack = readModpack(ftb, { name: config.modpack || 'Modpack', itemName: namer.item, text: namer.text });
   }
-  const data = { ...build(entries), demo, refreshSeconds: config.refreshSeconds };
+  const data = { ...build(entries, { modpack, lang }), demo, refreshSeconds: config.refreshSeconds };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));
   console.log(`  ${data.players.length} Spieler -> ${path.relative(ROOT, OUT)}`);
