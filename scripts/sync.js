@@ -85,14 +85,18 @@ async function download() {
     const root = await locateServer(client);
     const world = path.posix.join(root, await readLevelName(client, root));
     console.log(`${process.env.GITHUB_ACTIONS ? '::notice title=Sync::' : '  '}Server gefunden in "${root}", Welt: "${world}"`);
-    // Den stats-Ordner legt Minecraft erst an, wenn ein Spieler auf dem Server war
+    // Ältere Versionen speichern Spielerdaten in <welt>/stats, neuere in <welt>/players/stats.
+    // Den Ordner legt Minecraft erst an, wenn ein Spieler auf dem Server war.
     const worldEntries = (await client.list(world)).map((e) => e.name);
-    if (!worldEntries.includes('stats')) {
-      const msg = `Noch keine Statistiken – "${world}/stats" fehlt. Inhalt von ${world}: ${worldEntries.join(', ')}`;
+    let base = world;
+    if (!worldEntries.includes('stats') && worldEntries.includes('players')) base = path.posix.join(world, 'players');
+    const baseEntries = base === world ? worldEntries : (await client.list(base)).map((e) => e.name);
+    if (!baseEntries.includes('stats')) {
+      const msg = `Noch keine Statistiken – "${base}/stats" fehlt. Inhalt von ${base}: ${baseEntries.join(', ')}`;
       console.log(`${process.env.GITHUB_ACTIONS ? '::warning title=Sync::' : '  '}${msg}`);
     }
-    await downloadDir(client, path.posix.join(world, 'stats'), path.join(CACHE, 'stats'), { optional: true });
-    await downloadDir(client, path.posix.join(world, 'advancements'), path.join(CACHE, 'advancements'), { optional: true });
+    await downloadDir(client, path.posix.join(base, 'stats'), path.join(CACHE, 'stats'), { optional: true });
+    await downloadDir(client, path.posix.join(base, 'advancements'), path.join(CACHE, 'advancements'), { optional: true });
     for (const file of ['usercache.json', 'whitelist.json', 'ops.json']) {
       await client.downloadTo(path.join(CACHE, file), path.posix.join(root, file)).catch(() => {});
     }
