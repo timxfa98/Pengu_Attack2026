@@ -5,7 +5,15 @@ Zeigt die Statistiken des penguattack2026-Minecraft-Servers an:
 - **Übersicht** – Gesamtstatistiken aller Spieler, Hall of Fame (wer führt in welcher Disziplin),
   Spielzeit-Anteile, Strecke nach Fortbewegungsart, meist abgebaute/platzierte Blöcke, Mobs und Todesursachen
 - **Ranglisten** – eine Rangliste für jede der 35 Kategorien, filterbar nach Bereich
-- **Spieler** – Suche/Filter nach Spielernamen, Profil mit allen Werten, Platzierung pro Kategorie und Titeln
+- **Spieler** – Suche/Filter nach Spielernamen, Profil mit allen Werten, Platzierung pro Kategorie,
+  Titeln aus der Hall of Fame, Platz-1-Abzeichen und 30 eigenen Erfolgen (Bronze bis Diamant)
+- **Live-Feed** – was zuletzt passiert ist: Fortschritte, Quests, Tode, besiegte Bosse, Diamantenfunde,
+  Spielzeit-Meilensteine, freigeschaltete Erfolge und eroberte Titel
+- **Modpack** – Teams, Quest-Fortschritt pro Kapitel, beanspruchte Chunks (FTB Quests/Teams/Chunks)
+
+Fährt man mit der Maus über einen Titel, ein Abzeichen, einen Erfolg, einen Fortschritt oder eine
+Quest, erklärt ein Tooltip, was dahintersteckt. Bei Quests zeigt er Beschreibung, Aufgaben und
+Belohnungen. Auf dem Handy reicht Antippen.
 
 Die Spielernamen sind die echten Minecraft-Namen. Sie stammen aus `usercache.json`,
 `whitelist.json` und `ops.json` des Servers. Fehlt dort ein Name, wird er bei Mojang nachgeschlagen.
@@ -25,6 +33,11 @@ G-Portal-Server selbst wird nichts installiert.
 - Minecraft schreibt die Statistiken nur beim Autosave (ca. alle 5 Minuten) und beim Ausloggen.
 - Eine echte Statistik „Blöcke platziert“ gibt es in Minecraft nicht. Verwendet wird „Item benutzt“,
   gefiltert auf Blöcke. Das ist sehr nah dran, aber nicht 100 % exakt.
+- Tode, Bosse, Funde usw. zählt Minecraft nur, ohne Uhrzeit. Darum vergleicht jeder Abruf die Zahlen
+  mit dem zuletzt veröffentlichten Stand und macht daraus Ereignisse. Die Uhrzeit stimmt deshalb nur
+  ungefähr (zwischen zwei Abrufen). Der Verlauf der letzten 60 Tage steckt in `stats.json` (`history`).
+- Blöcke, Mobs und Fortschritte tragen deutsche Namen (Minecraft-Sprachdatei de_de). Die Quest-Texte
+  bleiben englisch, weil das Modpack keine deutschen mitliefert.
 - Item- und Blockbilder kommen aus den originalen Minecraft-Texturen (über das jsDelivr-CDN).
   Die Spielerköpfe liefert mc-heads.net.
 
@@ -77,6 +90,9 @@ mit einigen Minuten Verspätung aus.
 | Pfad | Inhalt |
 |---|---|
 | `lib/stats.js` | Liest Statistiken und Fortschritte, definiert alle Kategorien und rechnet sie zusammen |
+| `lib/modpack.js` | Liest FTB-Quests, -Teams und -Chunks (JSON5) inklusive Quest-Texten |
+| `lib/history.js` | Vergleicht mit dem letzten Stand und erzeugt Feed-Ereignisse (Tode, Bosse, Erfolge …) |
+| `public/shared.js` | Titel und Erfolge – genutzt vom Dashboard und vom Sync |
 | `lib/demo.js` | Beispieldaten im echten Minecraft-Format |
 | `scripts/sync.js` | FTP-Download, Namensauflösung und Erzeugen von `public/data/stats.json` |
 | `server.js` | Optionaler Webserver mit regelmäßigem Sync |

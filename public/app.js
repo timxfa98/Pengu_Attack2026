@@ -12,50 +12,6 @@ const GROUP_COLORS = {
   'Kampf': 'var(--redstone)',
   'Leben & Welt': 'var(--emerald)',
 };
-// Wer in welcher Kategorie vorne liegt, bekommt einen Titel
-const AWARDS = [
-  ['playTicks', 'Dauerzocker'], ['distanceCm', 'Weltenbummler'], ['minedTotal', 'Maulwurf'],
-  ['placedTotal', 'Baumeister'], ['mobKills', 'Monsterjäger'], ['diamonds', 'Diamantenfinder'],
-  ['elytraCm', 'Flugass'], ['logs', 'Holzfäller'], ['deaths', 'Pechvogel'], ['jumps', 'Känguru'],
-  ['fishCaught', 'Angelprofi'], ['trades', 'Händlerseele'],
-];
-// Eigene Erfolge: freigeschaltet, sobald `value(p)` das Ziel erreicht
-const TIERS = { bronze: 'var(--copper)', silber: 'var(--iron)', gold: 'var(--gold)', diamant: 'var(--diamond)' };
-const H = 72000; // Ticks pro Stunde
-const ACHIEVEMENTS = [
-  { title: 'Erste Schritte', desc: '10 Minuten gespielt', icon: 'block/oak_sapling', tier: 'bronze', key: 'playTicks', goal: H / 6, format: 'time' },
-  { title: 'Stammgast', desc: '10 Stunden gespielt', icon: 'item/clock_00', tier: 'silber', key: 'playTicks', goal: 10 * H, format: 'time' },
-  { title: 'Dauerbrenner', desc: '50 Stunden gespielt', icon: 'item/blaze_powder', tier: 'gold', key: 'playTicks', goal: 50 * H, format: 'time' },
-  { title: 'Wanderer', desc: '1 km zurückgelegt', icon: 'item/leather_boots', tier: 'bronze', key: 'distanceCm', goal: 1e5, format: 'dist' },
-  { title: 'Weltreisender', desc: '10 km zurückgelegt', icon: 'item/compass_00', tier: 'silber', key: 'distanceCm', goal: 1e6, format: 'dist' },
-  { title: 'Marathon', desc: '42,2 km zurückgelegt', icon: 'item/golden_boots', tier: 'gold', key: 'distanceCm', goal: 4.2195e6, format: 'dist' },
-  { title: 'Pilot', desc: '10 km mit der Elytra geflogen', icon: 'item/elytra', tier: 'diamant', key: 'elytraCm', goal: 1e6, format: 'dist' },
-  { title: 'Känguru', desc: '5.000 Sprünge', icon: 'item/rabbit_foot', tier: 'silber', key: 'jumps', goal: 5000 },
-  { title: 'Bergarbeiter', desc: '1.000 Blöcke abgebaut', icon: 'item/stone_pickaxe', tier: 'bronze', key: 'minedTotal', goal: 1000 },
-  { title: 'Tunnelgräber', desc: '10.000 Blöcke abgebaut', icon: 'item/iron_pickaxe', tier: 'silber', key: 'minedTotal', goal: 10000 },
-  { title: 'Erdbeweger', desc: '50.000 Blöcke abgebaut', icon: 'item/diamond_pickaxe', tier: 'gold', key: 'minedTotal', goal: 50000 },
-  { title: 'Handwerker', desc: '1.000 Blöcke platziert', icon: 'block/oak_planks', tier: 'bronze', key: 'placedTotal', goal: 1000 },
-  { title: 'Architekt', desc: '10.000 Blöcke platziert', icon: 'block/bricks', tier: 'gold', key: 'placedTotal', goal: 10000 },
-  { title: 'Glitzerfund', desc: 'Ein Diamanterz abgebaut', icon: 'item/diamond', tier: 'silber', key: 'diamonds', goal: 1 },
-  { title: 'Diamantenfieber', desc: '64 Diamanterze abgebaut', icon: 'block/diamond_block', tier: 'diamant', key: 'diamonds', goal: 64 },
-  { title: 'Netherit-Jäger', desc: '4 Antiken Schrott gefunden', icon: 'item/netherite_scrap', tier: 'gold', key: 'debris', goal: 4 },
-  { title: 'Holzfäller', desc: '500 Holz gefällt', icon: 'item/iron_axe', tier: 'bronze', key: 'logs', goal: 500 },
-  { title: 'Monsterjäger', desc: '100 Mobs besiegt', icon: 'item/iron_sword', tier: 'bronze', key: 'mobKills', goal: 100 },
-  { title: 'Schlächter', desc: '1.000 Mobs besiegt', icon: 'item/diamond_sword', tier: 'gold', key: 'mobKills', goal: 1000 },
-  { title: 'Bossbezwinger', desc: 'Einen Boss besiegt', icon: 'item/nether_star', tier: 'diamant', key: 'bossKills', goal: 1 },
-  { title: 'Unverwundbar', desc: '5 Stunden gespielt, ohne zu sterben', icon: 'item/totem_of_undying', tier: 'diamant',
-    value: (p) => (p.stats.deaths ? 0 : p.stats.playTicks), goal: 5 * H, format: 'time' },
-  { title: 'Pechvogel', desc: '25 Mal gestorben', icon: 'item/bone', tier: 'bronze', key: 'deaths', goal: 25 },
-  { title: 'Angler', desc: '25 Fische geangelt', icon: 'item/fishing_rod', tier: 'bronze', key: 'fishCaught', goal: 25 },
-  { title: 'Züchter', desc: '25 Tiere gezüchtet', icon: 'item/wheat', tier: 'bronze', key: 'animalsBred', goal: 25 },
-  { title: 'Händler', desc: '50 Mal mit Dorfbewohnern gehandelt', icon: 'item/emerald', tier: 'silber', key: 'trades', goal: 50 },
-  { title: 'Naschkatze', desc: '10 Kuchenstücke gegessen', icon: 'item/cake', tier: 'bronze', key: 'cake', goal: 10 },
-  { title: 'Sammler', desc: '25 Fortschritte erzielt', icon: 'item/knowledge_book', tier: 'silber', key: 'advancements', goal: 25 },
-  { title: 'Questanfänger', desc: 'Erste Quest abgeschlossen', icon: 'item/writable_book', tier: 'bronze', key: 'quests', goal: 1, modpack: true },
-  { title: 'Questmeister', desc: '50 Quests abgeschlossen', icon: 'item/written_book', tier: 'gold', key: 'quests', goal: 50, modpack: true },
-  { title: 'Questlegende', desc: '200 Quests abgeschlossen', icon: 'item/enchanted_book', tier: 'diamant', key: 'quests', goal: 200, modpack: true },
-];
-const achievementValue = (a, p) => (a.value ? a.value(p) : p.stats[a.key] || 0);
 const achievementsOf = (p) => ACHIEVEMENTS.filter((a) => !a.modpack || data.modpack)
   .map((a) => ({ ...a, current: achievementValue(a, p), done: achievementValue(a, p) >= a.goal }));
 
@@ -96,6 +52,7 @@ const fmt = {
     const days = Math.round(min / 1440);
     return days === 1 ? 'vor 1 Tag' : `vor ${days} Tagen`;
   },
+  dateTime: (ms) => new Date(ms).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr',
   // Deutsche Namen kommen aus den Daten, Mod-IDs ("create:cogwheel") werden lesbar gemacht
   name: (id, kind = 'items') => data.names?.[kind]?.[id] || id.split(':').pop().replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
 };
@@ -259,11 +216,122 @@ function itemList(items, icon = blockIcon, n = 8) {
   ]));
 }
 
+// ---------- Tooltips (wie die Item-Tooltips in Minecraft) ----------
+const tips = new WeakMap();
+// Hängt an ein Element einen Tooltip; build() liefert den Inhalt erst beim Hovern
+function tip(node, build) {
+  tips.set(node, build);
+  node.classList.add('has-tip');
+  return node;
+}
+const tipBox = el('div', { class: 'mc-tip', role: 'tooltip', hidden: true });
+document.body.append(tipBox);
+let tipTarget = null;
+function placeTip(x, y) {
+  const r = tipBox.getBoundingClientRect();
+  const left = x + 16 + r.width > innerWidth - 8 ? Math.max(8, x - 16 - r.width) : x + 16;
+  const top = y + 16 + r.height > innerHeight - 8 ? Math.max(8, y - 12 - r.height) : y + 16;
+  tipBox.style.transform = `translate(${left}px, ${top}px)`;
+}
+function showTip(target, x, y) {
+  if (tipTarget !== target) {
+    tipTarget = target;
+    fill(tipBox, tips.get(target)());
+  }
+  tipBox.hidden = false;
+  placeTip(x, y);
+}
+const hideTip = () => { tipTarget = null; tipBox.hidden = true; };
+const tipOwner = (node) => { for (let n = node; n && n !== document; n = n.parentNode) if (tips.has(n)) return n; return null; };
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const t = tipOwner(e.target);
+  if (t) showTip(t, e.clientX, e.clientY); else if (tipTarget) hideTip();
+});
+// Auf dem Handy: antippen zeigt den Tooltip, nochmal tippen (oder woanders) blendet ihn aus
+document.addEventListener('click', (e) => {
+  if (e.pointerType === 'mouse') return;
+  const t = tipOwner(e.target);
+  if (!t || t === tipTarget) return hideTip();
+  if (t.closest('a') && !t.matches('.what, .pbadge, .award')) return;
+  e.preventDefault();
+  showTip(t, e.clientX, e.clientY);
+});
+addEventListener('scroll', () => tipTarget && hideTip(), { passive: true });
+
+// Bausteine für den Inhalt
+const T = {
+  title: (text, col) => el('div', { class: 'tip-title', style: col ? `color:${col}` : '' }, text),
+  sub: (text) => text && el('div', { class: 'tip-sub' }, text),
+  line: (text, cls = '') => text && el('div', { class: `tip-line ${cls}` }, text),
+  list: (label, items) => items && items.length ? [el('div', { class: 'tip-label' }, label), el('ul', {}, items.map((i) => el('li', {}, i)))] : null,
+  when: (ev) => el('div', { class: 'tip-when' }, ev.since && ev.since < ev.t - 60000
+    ? `zwischen ${fmt.dateTime(ev.since)} und ${fmt.dateTime(ev.t)}` : fmt.dateTime(ev.t)),
+};
+
+const KIND_COLORS = {
+  advancement: 'var(--grass)', quest: 'var(--amethyst)', chapter: 'var(--gold)', death: 'var(--redstone)',
+  boss: 'var(--amethyst)', find: 'var(--diamond)', playtime: 'var(--grass)', achievement: 'var(--gold)', title: 'var(--gold)', join: 'var(--emerald)',
+};
+// Was ein Ereignis bedeutet – für Tooltips im Feed, im Profil und im Modpack-Reiter
+function eventTip(ev) {
+  const c = KIND_COLORS[ev.kind];
+  switch (ev.kind) {
+    case 'advancement': return [T.title(ev.title, c), T.line(ev.desc || 'Ohne Beschreibung'), T.line(ev.detail, 'muted'), T.line('Minecraft-Fortschritt', 'muted'), T.when(ev)];
+    case 'quest': return [T.title(ev.title, c), T.sub(ev.subtitle), (ev.desc || []).map((d) => T.line(d)),
+      T.list('Aufgaben', ev.tasks), T.list('Belohnungen', ev.rewards), T.line(ev.detail && `Kapitel: ${ev.detail}`, 'muted'), T.when(ev)];
+    case 'chapter': return [T.title(ev.title, c), (ev.desc || []).map((d) => T.line(d)), T.when(ev)];
+    case 'death': return [T.title(ev.count > 1 ? `${ev.count}× gestorben` : 'Gestorben', c),
+      ev.causes && ev.causes.length ? T.list('Getötet von', ev.causes.map((x) => `${x.count > 1 ? x.count + '× ' : ''}${x.name}`))
+        : T.line('Todesursache unbekannt – z. B. Sturz, Lava, Ertrinken oder Hunger', 'muted'),
+      T.line('Minecraft speichert keine Uhrzeit für Tode, darum ist sie nur ungefähr.', 'muted'), T.when(ev)];
+    case 'boss': return [T.title(ev.title, c), T.line(`Boss besiegt${ev.count > 1 ? ` (${ev.count}×)` : ''}. Einer der schwersten Kämpfe im Spiel.`), T.when(ev)];
+    case 'find': return [T.title(ev.title, c), T.line('Selbst abgebaut seit dem letzten Abruf.'), T.when(ev)];
+    case 'playtime': return [T.title(`${ev.title} Spielzeit`, c), T.line('Meilenstein der gesamten Spielzeit auf dem Server.'), T.when(ev)];
+    case 'achievement': return [T.title(ev.title, TIERS[ev.tier] || c), T.sub(ev.tier && TIER_INFO[ev.tier]), T.line(ev.desc), T.line('Eigener Erfolg von penguattack2026', 'muted'), T.when(ev)];
+    case 'title': return [T.title(`Titel „${ev.title}“`, c), T.line(ev.desc), T.line(ev.detail, 'muted'), T.when(ev)];
+    case 'join': return [T.title('Neu auf dem Server', c), T.line('Hat zum ersten Mal auf dem Server gespielt. Willkommen!'), T.when(ev)];
+    default: return [T.title(ev.title || 'Ereignis'), T.when(ev)];
+  }
+}
+
+// Titel aus der Hall of Fame: was er bedeutet und wer ihn gerade hat
+const AWARD_INFO = Object.fromEntries(AWARDS.map(([key, title, desc]) => [key, { title, desc }]));
+function awardTip(key) {
+  const p = leaderOf(key);
+  const second = [...data.players].sort((a, b) => b.stats[key] - a.stats[key])[1];
+  return [T.title(`Titel „${AWARD_INFO[key].title}“`, color(key)), T.line(AWARD_INFO[key].desc),
+    T.line(`Kategorie: ${metrics[key].label}`, 'muted'),
+    p ? T.line(`Inhaber: ${p.name} mit ${value(key, p.stats[key])}`) : null,
+    second && second.stats[key] ? T.line(`Dahinter: ${second.name} mit ${value(key, second.stats[key])}`, 'muted') : null,
+    T.line('Der Titel wandert, sobald jemand anderes vorne liegt.', 'muted')];
+}
+function metricTip(m, p) {
+  const sorted = [...data.players].sort((a, b) => b.stats[m.key] - a.stats[m.key]);
+  const second = sorted.find((x) => x.uuid !== p.uuid);
+  return [T.title(`Platz 1: ${m.label}`, GROUP_COLORS[m.group]), T.line(`${p.name} liegt mit ${value(m.key, p.stats[m.key])} in dieser Kategorie vorne.`),
+    second ? T.line(`Zweiter: ${second.name} mit ${value(m.key, second.stats[m.key])}`, 'muted') : null, T.line(`Bereich: ${m.group}`, 'muted')];
+}
+function achievementTip(a) {
+  const f = a.format ? fmt[a.format] : fmt.num;
+  return [T.title(a.title, TIERS[a.tier]), T.sub(TIER_INFO[a.tier]), T.line(a.desc),
+    a.done ? T.line('✔ Freigeschaltet', 'good') : T.line(`Fortschritt: ${f(Math.min(a.current, a.goal))} von ${f(a.goal)} (${percent(Math.min(a.current, a.goal), a.goal)} %)`),
+    a.modpack ? T.line('Zählt Quests aus dem Modpack', 'muted') : null];
+}
+
 // ---------- Live-Feed ----------
+// [Text davor, Text danach, Mehrzahl für zusammengefasste Einträge]
 const FEED_TEXT = {
   advancement: ['hat den Fortschritt', 'erzielt', 'Fortschritte'],
   quest: ['hat die Quest', 'abgeschlossen', 'Quests'],
   chapter: ['hat das Kapitel', 'komplett abgeschlossen', 'Kapitel'],
+  death: ['ist gestorben – getötet von', '', 'Tode'],
+  boss: ['hat', 'besiegt', 'Bosse'],
+  find: ['hat', 'gefunden', 'Funde'],
+  playtime: ['hat', 'Spielzeit erreicht', 'Meilensteine'],
+  achievement: ['hat den Erfolg', 'freigeschaltet', 'Erfolge'],
+  title: ['hat den Titel', 'erobert', 'Titel'],
+  join: ['ist', 'auf dem Server', 'Logins'],
 };
 const playerByUuid = (uuid) => data.players.find((p) => p.uuid === uuid);
 
@@ -279,25 +347,45 @@ function groupFeed(events) {
   return groups;
 }
 
+const whatTag = (ev, text = ev.title) => tip(el('b', { class: 'what' }, text), () => eventTip(ev));
+
+function feedSentence(g) {
+  const first = g.items[0];
+  const [before, after, plural] = FEED_TEXT[g.kind] || ['hat', '', 'Ereignisse'];
+  if (g.kind === 'death') {
+    const n = g.items.reduce((a, e) => a + (e.count || 1), 0);
+    if (g.items.length === 1 && first.title) return [' ist gestorben – getötet von ', whatTag(first)];
+    return [' ', whatTag(first, n > 1 ? `ist ${n}× gestorben` : 'ist gestorben')];
+  }
+  if (g.kind === 'join') return [' ist ', whatTag(first, 'neu auf dem Server'), ' – willkommen!'];
+  if (g.items.length === 1) {
+    return [` ${before} `, whatTag(first), after ? ` ${after}` : '',
+      first.detail && (g.kind === 'quest' || g.kind === 'title') ? el('span', { class: 'muted' }, ` · ${first.detail}`) : null];
+  }
+  const shown = g.items.slice(0, 3).flatMap((ev, i) => [i ? ', ' : '', whatTag(ev)]);
+  return [` hat ${g.items.length} ${plural} ${after.replace('komplett ', '')}: `, shown, g.items.length > 3 ? ` +${g.items.length - 3}` : ''];
+}
+
+function feedIcon(g) {
+  const first = g.items[0];
+  if ((g.kind === 'death' || g.kind === 'boss') && first.cause) return mobIcon(first.cause);
+  if (first.icon && !first.icon.includes(':')) return slot(tex(first.icon), 'sm');
+  return blockIcon(first.icon || 'minecraft:book');
+}
+
 function feedList(events, limit) {
   const groups = groupFeed(events).slice(0, limit);
-  if (!groups.length) return el('p', { class: 'empty' }, 'Noch nichts passiert – sobald jemand Fortschritte oder Quests schafft, steht es hier.');
+  if (!groups.length) return el('p', { class: 'empty' }, 'Noch nichts passiert – sobald jemand etwas erreicht, steht es hier.');
   return groups.map((g) => {
     const p = g.uuid && playerByUuid(g.uuid);
-    const [before, after, plural] = FEED_TEXT[g.kind];
-    const first = g.items[0];
-    const icon = g.kind === 'advancement' ? slot(tex(first.icon), 'sm') : blockIcon(first.icon || 'minecraft:book');
-    const titles = g.items.slice(0, 3).map((i) => i.title).join(', ') + (g.items.length > 3 ? ` +${g.items.length - 3}` : '');
     return el('div', { class: `feed-row feed-${g.kind}` }, [
       p ? el('a', { href: playerLink(p.name) }, head(p.name))
         : el('span', { class: 'team-dot', style: `background:${g.team?.color || 'var(--grass)'}` }),
       el('div', { class: 'feed-text' }, [
         p ? el('a', { class: 'who', href: playerLink(p.name) }, p.name) : el('b', {}, g.team?.name || 'Jemand'),
-        g.items.length === 1 ? [` ${before} `, el('b', { class: 'what' }, first.title), ` ${after}`]
-          : [` hat ${g.items.length} ${plural} ${after.replace('komplett ', '')}: `, el('b', { class: 'what' }, titles)],
-        g.kind === 'quest' && g.items.length === 1 && first.detail ? el('span', { class: 'muted' }, ` · ${first.detail}`) : null,
+        feedSentence(g),
       ]),
-      icon,
+      tip(feedIcon(g), () => eventTip(g.items[0])),
       el('span', { class: 'feed-time', title: new Date(g.t).toLocaleString('de-DE') }, fmt.ago(g.t)),
     ]);
   });
@@ -333,14 +421,14 @@ function renderOverview(animate) {
   fill($('#awards'), AWARDS.filter(([key]) => metrics[key]).map(([key, title]) => {
     const p = leaderOf(key);
     if (!p || !p.stats[key]) return null;
-    return el('a', { class: 'card award', href: playerLink(p.name), style: `--accent:${color(key)}` }, [
+    return tip(el('a', { class: 'card award', href: playerLink(p.name), style: `--accent:${color(key)}` }, [
       el('span', { class: 'avatar' }, [head(p.name), slot(tex(metrics[key].icon), 'sm')]),
       el('div', { class: 'text' }, [
         el('div', { class: 'title' }, title),
         el('div', { class: 'who' }, p.name),
         el('div', { class: 'what' }, `${value(key, p.stats[key])} ${metrics[key].label}`),
       ]),
-    ]);
+    ]), () => awardTip(key));
   }).filter(Boolean));
 
   fill($('#totals'), groupCards(t.stats));
@@ -466,7 +554,7 @@ function renderModpack() {
       ]),
       el('div', { class: 'card' }, [
         el('h3', {}, 'Zuletzt abgeschlossene Quests'),
-        el('div', { class: 'feed' }, feedList(data.feed.filter((e) => e.kind !== 'advancement'), 15)),
+        el('div', { class: 'feed' }, feedList(data.feed.filter((e) => e.kind === 'quest' || e.kind === 'chapter'), 15)),
       ]),
       el('div', { class: 'card' }, [
         el('h3', {}, 'Mods nach Blöcken'),
@@ -520,9 +608,12 @@ function renderPlayers(name) {
           p.team ? [' · Team ', el('b', { style: `color:${p.team.color}` }, p.team.name), ` (${p.stats.quests} Quests)`] : null,
         ]),
         el('div', { class: 'badges' }, [
-          ...titles.map(([key, title]) => el('span', { class: 'pbadge', style: `--accent:${color(key)}` }, [tex(metrics[key].icon), title])),
-          firsts ? el('span', { class: 'pbadge', style: '--accent:var(--gold)' }, [tex('item/gold_ingot'), `${firsts}× Platz 1`]) : null,
-          el('span', { class: 'pbadge', style: '--accent:var(--amethyst)' }, [tex('item/experience_bottle'), `${unlocked.length}/${achievements.length} Erfolge`]),
+          ...titles.map(([key, title]) => tip(el('span', { class: 'pbadge', style: `--accent:${color(key)}` }, [tex(metrics[key].icon), title]), () => awardTip(key))),
+          firsts ? tip(el('span', { class: 'pbadge', style: '--accent:var(--gold)' }, [tex('item/gold_ingot'), `${firsts}× Platz 1`]),
+            () => [T.title(`${firsts}× Platz 1`, 'var(--gold)'), T.line('Kategorien, in denen niemand mehr hat:'), el('ul', {}, crowns.map((m) => el('li', {}, `${m.label}: ${value(m.key, p.stats[m.key])}`)))]) : null,
+          tip(el('span', { class: 'pbadge', style: '--accent:var(--amethyst)' }, [tex('item/experience_bottle'), `${unlocked.length}/${achievements.length} Erfolge`]),
+            () => [T.title('Eigene Erfolge', 'var(--amethyst)'), T.line(`${unlocked.length} von ${achievements.length} freigeschaltet`),
+              ...['diamant', 'gold', 'silber', 'bronze'].map((t) => T.line(`${t[0].toUpperCase() + t.slice(1)}: ${unlocked.filter((a) => a.tier === t).length} / ${achievements.filter((a) => a.tier === t).length}`, 'muted'))]),
         ]),
       ]),
     ]),
@@ -530,18 +621,18 @@ function renderPlayers(name) {
 
     el('section', {}, [
       el('div', { class: 'section-head' }, [el('h2', {}, 'Titel & Abzeichen'), el('p', {}, 'Für Platz 1 in der Hall of Fame und in einzelnen Kategorien')]),
-      titles.length ? el('div', { class: 'awards' }, titles.map(([key, title]) => el('div', { class: 'card award earned', style: `--accent:${color(key)}` }, [
+      titles.length ? el('div', { class: 'awards' }, titles.map(([key, title]) => tip(el('div', { class: 'card award earned', style: `--accent:${color(key)}` }, [
         el('span', { class: 'avatar' }, [slot(tex(metrics[key].icon), 'lg'), el('span', { class: 'crown' }, '♛')]),
         el('div', { class: 'text' }, [
           el('div', { class: 'title' }, title),
           el('div', { class: 'what' }, `Platz 1 · ${value(key, p.stats[key])} ${metrics[key].label}`),
         ]),
-      ]))) : el('p', { class: 'empty' }, 'Noch kein Hall-of-Fame-Titel – überhol jemanden in einer Kategorie, dann gehört er dir.'),
+      ]), () => awardTip(key)))) : el('p', { class: 'empty' }, 'Noch kein Hall-of-Fame-Titel – überhol jemanden in einer Kategorie, dann gehört er dir.'),
       crowns.length ? el('div', { class: 'card crowns' }, [
         el('h3', {}, `Nr. 1 in ${crowns.length} ${crowns.length === 1 ? 'Kategorie' : 'Kategorien'}`),
-        el('div', { class: 'chips' }, crowns.map((m) => el('a', { class: 'pbadge', href: '#ranglisten', style: `--accent:${GROUP_COLORS[m.group]}` }, [
+        el('div', { class: 'chips' }, crowns.map((m) => tip(el('a', { class: 'pbadge', href: '#ranglisten', style: `--accent:${GROUP_COLORS[m.group]}` }, [
           tex(m.icon), `${m.label}: ${value(m.key, p.stats[m.key])}`,
-        ]))),
+        ]), () => metricTip(m, p)))),
       ]) : null,
     ]),
 
@@ -549,7 +640,7 @@ function renderPlayers(name) {
       el('div', { class: 'section-head' }, [el('h2', {}, 'Erfolge'), el('p', {}, `${unlocked.length} von ${achievements.length} freigeschaltet`)]),
       el('div', { class: 'achievements' }, [...unlocked, ...achievements.filter((a) => !a.done)].map((a) => {
         const fmtA = a.format ? fmt[a.format] : fmt.num;
-        return el('div', { class: `card achievement ${a.done ? 'done' : 'locked'}`, style: `--accent:${TIERS[a.tier]}` }, [
+        return tip(el('div', { class: `card achievement ${a.done ? 'done' : 'locked'}`, style: `--accent:${TIERS[a.tier]}` }, [
           slot(tex(a.icon), 'lg'),
           el('div', { class: 'text' }, [
             el('div', { class: 'title' }, [a.title, el('span', { class: 'tier' }, a.tier)]),
@@ -561,7 +652,7 @@ function renderPlayers(name) {
                 el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${percent(Math.min(a.current, a.goal), a.goal)}%` })),
               ]),
           ]),
-        ]);
+        ]), () => achievementTip(a));
       })),
     ]),
 

@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const { loadFromDisk, build, makeNamer } = require('../lib/stats');
 const { readModpack } = require('../lib/modpack');
-const { demoEntries, demoModpack } = require('../lib/demo');
+const { demoEntries, demoModpack, demoPrevious } = require('../lib/demo');
+const { diffEvents } = require('../lib/history');
 
 const ROOT = path.join(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
@@ -194,6 +195,40 @@ async function resolveNames(entries) {
   return entries;
 }
 
+// Letzter veröffentlichter Stand: auf GitHub von der Live-Seite, lokal aus public/data
+async function loadPrevious() {
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (repo) {
+    const [owner, name] = repo.split('/');
+    // Ein paar Versuche, sonst ginge der gesammelte Verlauf (Tode usw.) verloren
+    for (let i = 0; i < 3; i++) {
+      try {
+        const res = await fetch(`https://${owner.toLowerCase()}.github.io/${name}/data/stats.json?${Date.now()}`);
+        if (res.ok) return await res.json();
+        if (res.status === 404) return null;
+      } catch {}
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+    console.log('::warning title=Sync::Letzter Stand nicht abrufbar – Verlauf startet neu');
+    return null;
+  }
+  try { return JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { return null; }
+}
+
+// Neue Ereignisse (Tode, Bosse, Erfolge, Titel …) an den gesammelten Verlauf hängen und in den Feed mischen
+const HISTORY_DAYS = 60;
+function addHistory(data, prev, namer) {
+  const fresh = diffEvents(prev, data, namer);
+  const old = prev && prev.demo === data.demo && Array.isArray(prev.history) ? prev.history : [];
+  const cutoff = Date.now() - HISTORY_DAYS * 86400000;
+  data.history = [...fresh, ...old].filter((e) => e.t > cutoff).sort((a, b) => b.t - a.t).slice(0, 500);
+  data.feed = [...data.feed, ...data.history].sort((a, b) => b.t - a.t).slice(0, 150);
+  for (const p of data.players) {
+    p.recent = [...p.recent, ...data.history.filter((e) => e.uuid === p.uuid)].sort((a, b) => b.t - a.t).slice(0, 25);
+  }
+  if (fresh.length) console.log(`  ${fresh.length} neue Ereignisse im Verlauf`);
+}
+
 async function sync({ demo = false } = {}) {
   const lang = await loadLang();
   const namer = makeNamer(lang);
@@ -206,9 +241,10 @@ async function sync({ demo = false } = {}) {
     await download();
     entries = await resolveNames(loadFromDisk(CACHE));
     const ftb = path.join(CACHE, 'ftb');
-    if (fs.existsSync(ftb)) modpack = readModpack(ftb, { name: config.modpack || 'Modpack', itemName: namer.item, text: namer.text });
+    if (fs.existsSync(ftb)) modpack = readModpack(ftb, { name: config.modpack || 'Modpack', itemName: namer.item, text: namer.text, entityName: namer.entity, advancement: namer.advancement, prettify: namer.prettify });
   }
   const data = { ...build(entries, { modpack, lang }), demo, refreshSeconds: config.refreshSeconds };
+  addHistory(data, demo ? demoPrevious(data) : await loadPrevious(), namer);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));
   console.log(`  ${data.players.length} Spieler -> ${path.relative(ROOT, OUT)}`);
