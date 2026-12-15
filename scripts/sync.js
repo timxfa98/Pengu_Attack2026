@@ -13,6 +13,38 @@ const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'
 const CACHE = path.join(ROOT, '.cache');
 const OUT = path.join(ROOT, 'public', 'data', 'stats.json');
 
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+// Datum aus einer FTP-Verzeichnisliste lesen, z.B. "Dec 15 21:58", "Dec 15 2025" oder "12-15-26 09:58PM"
+function parseListDate(raw = '') {
+  let m = raw.match(/^(\w{3})\s+(\d{1,2})\s+(?:(\d{1,2}):(\d{2})|(\d{4}))$/);
+  if (m && m[1].toLowerCase() in MONTHS) {
+    const now = new Date();
+    const month = MONTHS[m[1].toLowerCase()];
+    if (m[5]) return new Date(Date.UTC(+m[5], month, +m[2]));
+    // Ohne Jahresangabe liegt das Datum in den letzten 12 Monaten
+    let date = new Date(Date.UTC(now.getUTCFullYear(), month, +m[2], +m[3], +m[4]));
+    if (date - now > 86400000) date = new Date(Date.UTC(now.getUTCFullYear() - 1, month, +m[2], +m[3], +m[4]));
+    return date;
+  }
+  m = raw.match(/^(\d{2})-(\d{2})-(\d{2,4})\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (m) {
+    const hour = (+m[4] % 12) + (m[6].toUpperCase() === 'PM' ? 12 : 0);
+    return new Date(Date.UTC(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[1] - 1, +m[2], hour, +m[5]));
+  }
+  return null;
+}
+
+// Änderungsdatum einer Datei auf dem FTP-Server – je nach Server klappt ein anderer Weg
+async function remoteMtime(client, f, remoteFile) {
+  if (f.modifiedAt) return { date: f.modifiedAt, via: 'MLSD' };
+  const mdtm = await client.lastMod(remoteFile).catch(() => null);
+  if (mdtm && !isNaN(mdtm)) return { date: mdtm, via: 'MDTM' };
+  const listed = parseListDate(f.rawModifiedAt);
+  if (listed) return { date: listed, via: 'LIST' };
+  return { date: null, via: `keins (roh: "${f.rawModifiedAt}")` };
+}
+
 // Lädt alle JSON-Dateien eines Ordners und übernimmt das Änderungsdatum,
 // damit "zuletzt aktiv" stimmt.
 async function downloadDir(client, remote, local, { optional = false } = {}) {
@@ -24,13 +56,16 @@ async function downloadDir(client, remote, local, { optional = false } = {}) {
     if (optional) return console.warn(`  ${remote} nicht gefunden – übersprungen`);
     throw err;
   }
+  const via = new Set();
   for (const f of files) {
     const remoteFile = path.posix.join(remote, f.name);
     const localFile = path.join(local, f.name);
     await client.downloadTo(localFile, remoteFile);
-    const mtime = f.modifiedAt || (await client.lastMod(remoteFile).catch(() => null));
-    if (mtime) fs.utimesSync(localFile, mtime, mtime);
+    const mtime = await remoteMtime(client, f, remoteFile);
+    via.add(mtime.via);
+    if (mtime.date) fs.utimesSync(localFile, mtime.date, mtime.date);
   }
+  if (files.length) console.log(`${process.env.GITHUB_ACTIONS ? '::notice title=Sync::' : '  '}${remote}: ${files.length} Dateien, Datum über ${[...via].join(', ')}`);
 }
 
 // Ordner, in denen garantiert keine server.properties liegt – spart Zeit bei der Suche
