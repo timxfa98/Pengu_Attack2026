@@ -4,7 +4,6 @@
 (() => {
   const btn = document.querySelector('.hero-figure');
   const img = btn?.querySelector('img');
-  const tag = btn?.querySelector('.nametag');
   if (!btn || !img) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -141,7 +140,6 @@
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
     img.style.visibility = 'hidden';
-    tag.classList.remove('show');
 
     const ox = pad, oy = pad; // Position des 12×12-Rasters in der Leinwand
     const cx = ox + r.width / 2, cy = oy + r.height / 2;
@@ -254,11 +252,6 @@
     img.src = to.name === 'Pinguin' ? 'logo.svg' : svgUrl(to.pixels);
     img.style.visibility = '';
     btn.setAttribute('aria-label', `${to.name} – klicken für die nächste Figur`);
-    // Namensschild wie über Spielern im Spiel
-    tag.textContent = to.name;
-    tag.classList.remove('show');
-    void tag.offsetWidth;
-    tag.classList.add('show');
     busy = false;
   }
 })();
