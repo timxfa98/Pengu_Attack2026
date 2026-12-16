@@ -271,7 +271,8 @@ async function sync({ demo = false } = {}) {
     const ftb = path.join(CACHE, 'ftb');
     if (fs.existsSync(ftb)) modpack = readModpack(ftb, { name: config.modpack || 'Modpack', itemName: namer.item, text: namer.text, entityName: namer.entity, advancement: namer.advancement, prettify: namer.prettify });
   }
-  const data = { ...build(entries, { modpack, lang }), demo, refreshSeconds: config.refreshSeconds };
+  // Eigene Titel aus config.json (Spieler-ID -> Liste von Titeln), erscheinen sobald der Spieler auf dem Server war
+  const data = { ...build(entries, { modpack, lang }), demo, refreshSeconds: config.refreshSeconds, customTitles: config.titles || {} };
   addHistory(data, demo ? demoPrevious(data) : await loadPrevious(), namer);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));

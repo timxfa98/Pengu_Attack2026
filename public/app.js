@@ -299,6 +299,17 @@ function eventTip(ev) {
   }
 }
 
+// Eigene Titel, vergeben in config.json über die Spieler-ID (UUID, mit oder ohne Bindestriche)
+function customTitlesOf(p) {
+  const all = data.customTitles || {};
+  const norm = (u) => String(u).toLowerCase().replace(/-/g, '');
+  const key = Object.keys(all).find((k) => norm(k) === norm(p.uuid));
+  return key ? [].concat(all[key]).filter((t) => t && t.title) : [];
+}
+function customTitleTip(t) {
+  return [T.title(`Titel „${t.title}“`, t.color || 'var(--gold)'), t.desc ? T.line(t.desc) : null, T.line('Persönlicher Titel – vom Server vergeben.', 'muted')];
+}
+
 // Titel aus der Hall of Fame: was er bedeutet und wer ihn gerade hat
 const AWARD_INFO = Object.fromEntries(AWARDS.map(([key, title, desc]) => [key, { title, desc }]));
 function awardTip(key) {
@@ -698,6 +709,7 @@ function renderPlayers(name) {
   const titles = AWARDS.filter(([key]) => metrics[key] && p.stats[key] > 0 && ranks[key][p.uuid] === 1);
   // Titel aus Server-Meilensteinen bleiben für immer
   const msTitles = milestoneList().filter((x) => x.state?.mvp?.uuid === p.uuid);
+  const ownTitles = customTitlesOf(p);
   const crowns = data.metrics.filter((m) => ranks[m.key][p.uuid] === 1 && p.stats[m.key] > 0);
   const firsts = crowns.length;
   const achievements = achievementsOf(p);
@@ -717,6 +729,7 @@ function renderPlayers(name) {
           p.team ? [' · Team ', el('b', { style: `color:${p.team.color}` }, p.team.name), ` (${p.stats.quests} Quests)`] : null,
         ]),
         el('div', { class: 'badges' }, [
+          ...ownTitles.map((t) => tip(el('span', { class: 'pbadge own-title', style: `--accent:${t.color || 'var(--gold)'}` }, [t.icon ? tex(t.icon) : null, t.title]), () => customTitleTip(t))),
           ...titles.map(([key, title]) => tip(el('span', { class: 'pbadge', style: `--accent:${color(key)}` }, [tex(metrics[key].icon), title]), () => awardTip(key))),
           ...msTitles.map((x) => tip(el('span', { class: 'pbadge', style: '--accent:var(--diamond)' }, [tex(metrics[x.m.key].icon), `★ ${x.title}`]), () => milestoneTip(x))),
           firsts ? tip(el('span', { class: 'pbadge', style: '--accent:var(--gold)' }, [tex('item/gold_ingot'), `${firsts}× Platz 1`]),
