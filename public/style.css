@@ -448,6 +448,23 @@ a.has-tip { cursor: pointer; }
 .ms-titles { margin-top: 12px; }
 .award .crown.star { color: var(--diamond); text-shadow: 0 2px 0 #000, 0 0 10px rgba(79, 216, 224, .6); }
 .feed-milestone .what { color: var(--diamond); }
+
+/* ---------- Verlauf & Diagramme ---------- */
+.chart-filters { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; margin-bottom: 14px; }
+.chart-filters .chips { margin: 0; }
+.chart-box { width: 100%; min-height: 260px; }
+.chart { display: block; max-width: 100%; height: auto; }
+.chart .axis { fill: var(--muted); font: 11px Inter, sans-serif; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-item i { width: 10px; height: 10px; border-radius: 2px; }
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.data-table th, .data-table td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table th:first-child, .data-table td:first-child { text-align: left; }
+.data-table th { color: var(--muted); font-weight: 600; }
+#verlauf > section { margin-top: 32px; }
+.demo-note { margin: 0 0 16px; padding: 8px 12px; font-size: 13px; color: var(--muted); border-left: 3px solid var(--gold, #d28e05); background: rgba(255,255,255,.03); }
 /* Intro wartet auf Klick: Hinweis erst zeigen, wenn alles geladen ist */
 .intro-on #intro { cursor: pointer; }
 .intro-skip { animation: none; bottom: 9vh; font-size: 18px; color: #fff; text-shadow: 2px 2px 0 #000; }

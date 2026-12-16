@@ -8,7 +8,7 @@ const path = require('path');
 const { loadFromDisk, build, makeNamer } = require('../lib/stats');
 const { readModpack } = require('../lib/modpack');
 const { demoEntries, demoModpack, demoPrevious } = require('../lib/demo');
-const { diffEvents, updateMilestones } = require('../lib/history');
+const { diffEvents, updateMilestones, updateTimeline } = require('../lib/history');
 
 const ROOT = path.join(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
@@ -245,6 +245,7 @@ function addHistory(data, prev, namer) {
   for (const p of data.players) {
     p.recent = [...p.recent, ...data.history.filter((e) => e.uuid === p.uuid)].sort((a, b) => b.t - a.t).slice(0, 25);
   }
+  updateTimeline(prev, data);
   if (fresh.length) console.log(`  ${fresh.length} neue Ereignisse im Verlauf`);
 }
 

@@ -748,7 +748,7 @@ function renderPlayers(name) {
 }
 
 // ---------- Navigation ----------
-const VIEWS = ['uebersicht', 'ranglisten', 'spieler', 'modpack'];
+const VIEWS = ['uebersicht', 'ranglisten', 'spieler', 'modpack', 'verlauf'];
 function route() {
   if (!data) return;
   const [view, arg] = location.hash.slice(1).split('/');
@@ -758,6 +758,7 @@ function route() {
   $('[data-nav="modpack"]').hidden = !data.modpack;
   if (current === 'ranglisten') renderRankings();
   if (current === 'modpack') renderModpack();
+  if (current === 'verlauf') renderHistory();
   if (current === 'spieler') renderPlayers(arg && decodeURIComponent(arg));
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo({ top: 0 }); });
