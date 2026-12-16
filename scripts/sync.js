@@ -8,7 +8,7 @@ const path = require('path');
 const { loadFromDisk, build, makeNamer } = require('../lib/stats');
 const { readModpack } = require('../lib/modpack');
 const { demoEntries, demoModpack, demoPrevious } = require('../lib/demo');
-const { diffEvents } = require('../lib/history');
+const { diffEvents, updateMilestones } = require('../lib/history');
 
 const ROOT = path.join(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
@@ -237,7 +237,7 @@ async function loadPrevious() {
 // Neue Ereignisse (Tode, Bosse, Erfolge, Titel …) an den gesammelten Verlauf hängen und in den Feed mischen
 const HISTORY_DAYS = 60;
 function addHistory(data, prev, namer) {
-  const fresh = diffEvents(prev, data, namer);
+  const fresh = [...diffEvents(prev, data, namer), ...updateMilestones(prev, data)];
   const old = prev && prev.demo === data.demo && Array.isArray(prev.history) ? prev.history : [];
   const cutoff = Date.now() - HISTORY_DAYS * 86400000;
   data.history = [...fresh, ...old].filter((e) => e.t > cutoff).sort((a, b) => b.t - a.t).slice(0, 500);

@@ -429,3 +429,22 @@ a.has-tip { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .intro-title span, .intro-sub, .intro-xp, .intro-status { animation-delay: 0s !important; animation-duration: .01s !important; }
 }
+
+/* ---------- Server-Meilensteine ---------- */
+.milestones { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.milestone { border-top: 3px solid var(--accent); display: grid; gap: 12px; align-content: start; }
+.ms-head { display: flex; align-items: center; gap: 12px; }
+.ms-head h3 { margin: 0; color: var(--accent); }
+.ms-goals { display: grid; gap: 4px; }
+.ms-goal { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; font-size: 13px; background: rgba(255, 255, 255, .025); clip-path: var(--notch-sm); }
+.ms-goal.done { background: color-mix(in srgb, var(--diamond) 10%, transparent); }
+.ms-goal.done .ms-check { color: var(--emerald); font-weight: 700; }
+.ms-goal.open { color: var(--muted); }
+.ms-check { text-align: center; }
+.ms-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-mvp { display: flex; align-items: center; gap: 6px; font: 500 13px var(--pixel); color: var(--diamond); text-decoration: none; white-space: nowrap; }
+.ms-mvp .head { width: 20px; height: 20px; }
+.ms-title { font: 500 13px var(--pixel); color: #5d6470; white-space: nowrap; }
+.ms-titles { margin-top: 12px; }
+.award .crown.star { color: var(--diamond); text-shadow: 0 2px 0 #000, 0 0 10px rgba(79, 216, 224, .6); }
+.feed-milestone .what { color: var(--diamond); }

@@ -57,4 +57,21 @@ const ACHIEVEMENTS = [
   { title: 'Questlegende', desc: '200 Quests abgeschlossen', icon: 'item/enchanted_book', tier: 'diamant', key: 'quests', goal: 200, modpack: true },
 ];
 const achievementValue = (a, p) => (a.value ? a.value(p) : p.stats[a.key] || 0);
-if (typeof module !== 'undefined') module.exports = { AWARDS, TIERS, TIER_INFO, ACHIEVEMENTS, achievementValue };
+// Server-Meilensteine: gemeinsame Ziele aller Spieler. Wer beim Erreichen am meisten beigetragen hat,
+// bekommt den Titel dazu – und behält ihn für immer.  [Ziel, Name des Meilensteins, Titel]
+const MILESTONES = [
+  { key: 'playTicks', label: 'Spielzeit', goals: [[24 * H, 'Der erste Tag', 'Pionier'], [100 * H, 'Hundert Stunden', 'Stammspieler'], [500 * H, 'Fünfhundert Stunden', 'Server-Seele'], [1000 * H, 'Tausend Stunden', 'Unsterblich']] },
+  { key: 'distanceCm', label: 'Strecke', goals: [[100 * 1e5, 'Erkundungstour', 'Pfadfinder'], [1000 * 1e5, 'Kontinent durchquert', 'Kartograf'], [10000 * 1e5, 'Einmal um die Welt', 'Weltumrunder']] },
+  { key: 'minedTotal', label: 'Blöcke abgebaut', goals: [[10000, 'Erste Stollen', 'Steinbrecher'], [100000, 'Unterwelt durchlöchert', 'Tunnelkönig'], [1000000, 'Eine Million Blöcke', 'Weltenfresser']] },
+  { key: 'placedTotal', label: 'Blöcke platziert', goals: [[10000, 'Erste Siedlung', 'Architekt'], [100000, 'Stadt gegründet', 'Stadtplaner'], [1000000, 'Eine Million Blöcke gebaut', 'Weltenschöpfer']] },
+  { key: 'mobKills', label: 'Mobs besiegt', goals: [[1000, 'Nächte überstanden', 'Wächter'], [10000, 'Monsterplage beendet', 'Monsterschreck'], [50000, 'Ausrottung', 'Apokalypse']] },
+  { key: 'bossKills', label: 'Bosse besiegt', goals: [[1, 'Erster Boss', 'Bossbezwinger'], [10, 'Zehn Bosse', 'Titanenschreck']] },
+  { key: 'diamonds', label: 'Diamanterze', goals: [[100, 'Diamantenrausch', 'Juwelier'], [1000, 'Diamantenmine', 'Diamantenbaron']] },
+  { key: 'fishCaught', label: 'Fische geangelt', goals: [[500, 'Volle Netze', 'Fischerkönig']] },
+  { key: 'trades', label: 'Handel', goals: [[1000, 'Blühender Handel', 'Handelsfürst']] },
+  { key: 'deaths', label: 'Tode', goals: [[100, 'Hundert Tode', 'Stammgast im Jenseits'], [500, 'Fünfhundert Tode', 'Phönix']] },
+  { key: 'quests', label: 'Quests', modpack: true, goals: [[100, 'Hundert Quests', 'Abenteurer'], [500, 'Fünfhundert Quests', 'Questkönig'], [1000, 'Tausend Quests', 'Chronist']] },
+];
+const milestoneId = (key, goal) => `${key}:${goal}`;
+
+if (typeof module !== 'undefined') module.exports = { AWARDS, TIERS, TIER_INFO, ACHIEVEMENTS, achievementValue, MILESTONES, milestoneId };

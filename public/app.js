@@ -271,7 +271,7 @@ const T = {
 
 const KIND_COLORS = {
   advancement: 'var(--grass)', quest: 'var(--amethyst)', chapter: 'var(--gold)', death: 'var(--redstone)',
-  boss: 'var(--amethyst)', find: 'var(--diamond)', playtime: 'var(--grass)', achievement: 'var(--gold)', title: 'var(--gold)', join: 'var(--emerald)',
+  boss: 'var(--amethyst)', milestone: 'var(--diamond)', find: 'var(--diamond)', playtime: 'var(--grass)', achievement: 'var(--gold)', title: 'var(--gold)', join: 'var(--emerald)',
 };
 // Was ein Ereignis bedeutet – für Tooltips im Feed, im Profil und im Modpack-Reiter
 function eventTip(ev) {
@@ -290,6 +290,10 @@ function eventTip(ev) {
     case 'playtime': return [T.title(`${ev.title} Spielzeit`, c), T.line('Meilenstein der gesamten Spielzeit auf dem Server.'), T.when(ev)];
     case 'achievement': return [T.title(ev.title, TIERS[ev.tier] || c), T.sub(ev.tier && TIER_INFO[ev.tier]), T.line(ev.desc), T.line('Eigener Erfolg von penguattack2026', 'muted'), T.when(ev)];
     case 'title': return [T.title(`Titel „${ev.title}“`, c), T.line(ev.desc), T.line(ev.detail, 'muted'), T.when(ev)];
+    case 'milestone': {
+      const x = milestoneList().find((m) => m.id === milestoneId(ev.key, ev.goal));
+      return [...(x ? milestoneTip(x) : [T.title(ev.title, c)]), T.when(ev)];
+    }
     case 'join': return [T.title('Neu auf dem Server', c), T.line('Hat zum ersten Mal auf dem Server gespielt. Willkommen!'), T.when(ev)];
     default: return [T.title(ev.title || 'Ereignis'), T.when(ev)];
   }
@@ -319,6 +323,63 @@ function achievementTip(a) {
     a.modpack ? T.line('Zählt Quests aus dem Modpack', 'muted') : null];
 }
 
+// ---------- Server-Meilensteine ----------
+const mvpName = (mvp) => (mvp && (playerByUuid(mvp.uuid)?.name || mvp.name)) || null;
+function milestoneList() {
+  return MILESTONES.filter((m) => metrics[m.key] && (!m.modpack || data.modpack)).flatMap((m) => m.goals.map(([goal, name, title], tier) => {
+    const id = milestoneId(m.key, goal);
+    return { m, goal, name, title, tier, id, state: data.milestones?.[id] || null };
+  }));
+}
+// Ziele lesbar: "100 h", "1.000 km", "10.000"
+function goalText(key, goal) {
+  if (key === 'playTicks') return `${fmt.num(goal / 72000)} h`;
+  if (key === 'distanceCm') return `${fmt.num(goal / 1e5)} km`;
+  return fmt.num(goal);
+}
+function milestoneTip(x) {
+  const total = data.totals.stats[x.m.key] || 0;
+  const s = x.state;
+  return [T.title(`Meilenstein „${x.name}“`, 'var(--diamond)'),
+    T.line(`Ziel: ${goalText(x.m.key, x.goal)} ${x.m.label} – alle Spieler zusammen`),
+    s ? T.line(`✔ Erreicht am ${fmt.dateTime(s.t)}`, 'good')
+      : T.line(`Stand: ${value(x.m.key, total)} (${percent(Math.min(total, x.goal), x.goal)} %)`),
+    T.line(`Titel: „${x.title}“`),
+    s?.mvp ? T.line(`Geht an ${mvpName(s.mvp)} – ${Math.round(s.mvp.share * 100)} % beigetragen`)
+      : s ? null : T.line('Wer beim Erreichen am meisten beigetragen hat, bekommt den Titel – und behält ihn für immer.', 'muted')];
+}
+
+function renderMilestones() {
+  const list = milestoneList();
+  const byKey = MILESTONES.filter((m) => list.some((x) => x.m === m));
+  fill($('#milestones'), byKey.map((m) => {
+    const goals = list.filter((x) => x.m === m);
+    const total = data.totals.stats[m.key] || 0;
+    const next = goals.find((x) => !x.state);
+    const done = goals.filter((x) => x.state).length;
+    return el('div', { class: 'card milestone', style: `--accent:${color(m.key)}` }, [
+      el('div', { class: 'ms-head' }, [
+        slot(tex(metrics[m.key].icon)),
+        el('div', { class: 'ms-head-text' }, [el('h3', {}, m.label), el('div', { class: 'muted small' }, `${value(m.key, total)} gesamt · ${done}/${goals.length} erreicht`)]),
+      ]),
+      next ? el('div', { class: 'bar-row' }, [
+        el('span', { class: 'num' }, `Nächstes Ziel: ${goalText(m.key, next.goal)}`),
+        el('span', { class: 'num' }, `${percent(Math.min(total, next.goal), next.goal)} %`),
+        el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${percent(Math.min(total, next.goal), next.goal)}%` })),
+      ]) : el('div', { class: 'got' }, '✔ Alle Meilensteine erreicht'),
+      el('div', { class: 'ms-goals' }, goals.map((x) => {
+        const who = mvpName(x.state?.mvp);
+        return tip(el('div', { class: `ms-goal ${x.state ? 'done' : 'open'}` }, [
+          el('span', { class: 'ms-check' }, x.state ? '✔' : '○'),
+          el('span', { class: 'ms-name' }, [x.name, el('span', { class: 'muted' }, ` · ${goalText(m.key, x.goal)}`)]),
+          who ? el('a', { class: 'ms-mvp', href: playerLink(who) }, [head(who, 'head', 32), `„${x.title}“`])
+            : el('span', { class: 'ms-title' }, `„${x.title}“`),
+        ]), () => milestoneTip(x));
+      })),
+    ]);
+  }));
+}
+
 // ---------- Live-Feed ----------
 // [Text davor, Text danach, Mehrzahl für zusammengefasste Einträge]
 const FEED_TEXT = {
@@ -332,6 +393,7 @@ const FEED_TEXT = {
   achievement: ['hat den Erfolg', 'freigeschaltet', 'Erfolge'],
   title: ['hat den Titel', 'erobert', 'Titel'],
   join: ['ist', 'auf dem Server', 'Logins'],
+  milestone: ['erhält den Titel', 'erreicht', 'Meilensteine'],
 };
 const playerByUuid = (uuid) => data.players.find((p) => p.uuid === uuid);
 
@@ -358,6 +420,9 @@ function feedSentence(g) {
     return [' ', whatTag(first, n > 1 ? `ist ${n}× gestorben` : 'ist gestorben')];
   }
   if (g.kind === 'join') return [' ist ', whatTag(first, 'neu auf dem Server'), ' – willkommen!'];
+  if (g.kind === 'milestone' && g.items.length === 1) {
+    return [' erhält den Titel ', whatTag(first, `„${first.award}“`), el('span', { class: 'muted' }, ` · Server-Meilenstein „${first.title}“ erreicht`)];
+  }
   if (g.items.length === 1) {
     return [` ${before} `, whatTag(first), after ? ` ${after}` : '',
       first.detail && (g.kind === 'quest' || g.kind === 'title') ? el('span', { class: 'muted' }, ` · ${first.detail}`) : null];
@@ -430,6 +495,8 @@ function renderOverview(animate) {
       ]),
     ]), () => awardTip(key));
   }).filter(Boolean));
+
+  renderMilestones();
 
   fill($('#totals'), groupCards(t.stats));
 
@@ -588,6 +655,8 @@ function renderPlayers(name) {
   const n = data.players.length;
   // Titel aus der Hall of Fame: Spieler muss alleine oder gleichauf vorne liegen
   const titles = AWARDS.filter(([key]) => metrics[key] && p.stats[key] > 0 && ranks[key][p.uuid] === 1);
+  // Titel aus Server-Meilensteinen bleiben für immer
+  const msTitles = milestoneList().filter((x) => x.state?.mvp?.uuid === p.uuid);
   const crowns = data.metrics.filter((m) => ranks[m.key][p.uuid] === 1 && p.stats[m.key] > 0);
   const firsts = crowns.length;
   const achievements = achievementsOf(p);
@@ -609,6 +678,7 @@ function renderPlayers(name) {
         ]),
         el('div', { class: 'badges' }, [
           ...titles.map(([key, title]) => tip(el('span', { class: 'pbadge', style: `--accent:${color(key)}` }, [tex(metrics[key].icon), title]), () => awardTip(key))),
+          ...msTitles.map((x) => tip(el('span', { class: 'pbadge', style: '--accent:var(--diamond)' }, [tex(metrics[x.m.key].icon), `★ ${x.title}`]), () => milestoneTip(x))),
           firsts ? tip(el('span', { class: 'pbadge', style: '--accent:var(--gold)' }, [tex('item/gold_ingot'), `${firsts}× Platz 1`]),
             () => [T.title(`${firsts}× Platz 1`, 'var(--gold)'), T.line('Kategorien, in denen niemand mehr hat:'), el('ul', {}, crowns.map((m) => el('li', {}, `${m.label}: ${value(m.key, p.stats[m.key])}`)))]) : null,
           tip(el('span', { class: 'pbadge', style: '--accent:var(--amethyst)' }, [tex('item/experience_bottle'), `${unlocked.length}/${achievements.length} Erfolge`]),
@@ -620,14 +690,22 @@ function renderPlayers(name) {
     el('div', { class: 'profile-kpis' }, ['playTicks', 'distanceCm', 'minedTotal', 'placedTotal'].map((k) => kpiBig(k, p.stats[k], sub(k)))),
 
     el('section', {}, [
-      el('div', { class: 'section-head' }, [el('h2', {}, 'Titel & Abzeichen'), el('p', {}, 'Für Platz 1 in der Hall of Fame und in einzelnen Kategorien')]),
+      el('div', { class: 'section-head' }, [el('h2', {}, 'Titel & Abzeichen'), el('p', {}, 'Für Platz 1 in der Hall of Fame, in einzelnen Kategorien und für Server-Meilensteine')]),
       titles.length ? el('div', { class: 'awards' }, titles.map(([key, title]) => tip(el('div', { class: 'card award earned', style: `--accent:${color(key)}` }, [
         el('span', { class: 'avatar' }, [slot(tex(metrics[key].icon), 'lg'), el('span', { class: 'crown' }, '♛')]),
         el('div', { class: 'text' }, [
           el('div', { class: 'title' }, title),
           el('div', { class: 'what' }, `Platz 1 · ${value(key, p.stats[key])} ${metrics[key].label}`),
         ]),
-      ]), () => awardTip(key)))) : el('p', { class: 'empty' }, 'Noch kein Hall-of-Fame-Titel – überhol jemanden in einer Kategorie, dann gehört er dir.'),
+      ]), () => awardTip(key)))) : null,
+      msTitles.length ? el('div', { class: 'awards ms-titles' }, msTitles.map((x) => tip(el('div', { class: 'card award earned', style: '--accent:var(--diamond)' }, [
+        el('span', { class: 'avatar' }, [slot(tex(metrics[x.m.key].icon), 'lg'), el('span', { class: 'crown star' }, '★')]),
+        el('div', { class: 'text' }, [
+          el('div', { class: 'title' }, x.title),
+          el('div', { class: 'what' }, `Meilenstein „${x.name}“ · ${Math.round(x.state.mvp.share * 100)} % beigetragen`),
+        ]),
+      ]), () => milestoneTip(x)))) : null,
+      !titles.length && !msTitles.length ? el('p', { class: 'empty' }, 'Noch kein Titel – überhol jemanden in einer Kategorie oder trag am meisten zu einem Server-Meilenstein bei.') : null,
       crowns.length ? el('div', { class: 'card crowns' }, [
         el('h3', {}, `Nr. 1 in ${crowns.length} ${crowns.length === 1 ? 'Kategorie' : 'Kategorien'}`),
         el('div', { class: 'chips' }, crowns.map((m) => tip(el('a', { class: 'pbadge', href: '#ranglisten', style: `--accent:${GROUP_COLORS[m.group]}` }, [
