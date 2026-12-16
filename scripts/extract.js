@@ -118,10 +118,34 @@ async function fromServer() {
       const root = await locateServer(client);
       // Versionen aus dem libraries-Ordner (NeoForge-Server)
       const list = async (p) => (await client.list(path.posix.join(root, p)).catch(() => [])).filter((e) => e.isDirectory).map((e) => e.name);
-      const mcv = (await list('libraries/net/minecraft/server')).map((v) => v.split('-')[0]).sort().pop();
-      const neo = (await list('libraries/net/neoforged/neoforge')).sort().pop();
-      info.mc = mcv || null;
+      // Auf dem Server können Bibliotheken mehrerer Versionen liegen. Welche NeoForge-Version wirklich startet,
+      // steht im Startskript (run.sh/run.bat bzw. user_jvm_args) – daraus folgt die Minecraft-Version.
+      const byVersion = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+      const mcDirs = (await list('libraries/net/minecraft/server')).map((v) => v.split('-')[0]).sort(byVersion);
+      const neoDirs = (await list('libraries/net/neoforged/neoforge')).sort(byVersion);
+      let neo = null;
+      fs.mkdirSync(CACHE, { recursive: true });
+      for (const file of ['run.sh', 'run.bat', 'user_jvm_args.txt', 'startserver.sh']) {
+        const tmp = path.join(CACHE, 'run-script.txt');
+        try {
+          await client.downloadTo(tmp, path.posix.join(root, file));
+          const m = fs.readFileSync(tmp, 'utf8').match(/neoforged[\\/]neoforge[\\/]([0-9][^\\/\s]*)/);
+          if (m) { neo = m[1]; break; }
+        } catch {
+          // Datei gibt es nicht – nächste probieren
+        }
+      }
+      neo = neo || neoDirs.pop() || null;
+      // NeoForge 21.1.x gehört zu Minecraft 1.21.1, ab 26.x tragen beide dieselbe Jahresversion
+      let mcv = null;
+      if (neo) {
+        const [a, b] = neo.split('.').map(Number);
+        const prefix = a >= 26 ? `${a}.${b}` : b ? `1.${a}.${b}` : `1.${a}`;
+        mcv = mcDirs.filter((v) => v === prefix || v.startsWith(prefix + '.') || (a >= 26 && v.startsWith(prefix))).pop() || (a >= 26 ? null : prefix);
+      }
+      info.mc = mcv || mcDirs.pop() || null;
       info.loader = neo ? `NeoForge ${neo}` : null;
+      log(`Minecraft ${info.mc}, ${info.loader || 'Loader unbekannt'} (gefunden: Minecraft ${mcDirs.join(', ') || '–'})`);
 
       // Mod-Jars: nur geänderte neu laden (Größe vergleichen), entfernte löschen
       const jars = (await client.list(path.posix.join(root, 'mods'))).filter((f) => f.isFile && f.name.endsWith('.jar'));
@@ -147,6 +171,7 @@ async function fromServer() {
       const quests = path.posix.join(root, 'config', 'ftbquests', 'quests');
       await downloadTree(client, path.posix.join(quests, 'chapters'), path.join(ftb, 'chapters'));
       await downloadTree(client, path.posix.join(quests, 'lang', 'en_us'), path.join(ftb, 'lang'));
+      await client.downloadTo(path.join(ftb, 'chapter_groups.json5'), path.posix.join(quests, 'chapter_groups.json5')).catch(() => {});
       return info;
     } catch (err) {
       if (attempt === 3 || /530|Login/i.test(err.message)) throw err;

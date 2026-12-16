@@ -566,6 +566,57 @@ function statCard(label, valueText, sub, accent, iconNode) {
 
 const percent = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
+// ---------- Kapitel-Fortschritt: Kacheln, gruppiert wie im Questbuch ----------
+const chapterState = { filter: 'all' };
+function chapterIcon(id) {
+  // Mit den ausgelesenen Mod-Daten gibt es echte Symbole, sonst Vanilla-Textur bzw. Platzhalter
+  if (id && window.MP?.items?.[id]) return el('span', { class: 'slot sm' }, MP.icon(id));
+  return blockIcon(id || 'minecraft:book');
+}
+function chapterProgress(mp) {
+  const list = mp.chapters;
+  const done = (c) => c.best && c.best.done >= c.total;
+  const started = list.filter((c) => c.best?.done > 0);
+  const complete = list.filter(done);
+  const box = el('div');
+  const draw = () => {
+    const shown = list.filter((c) => chapterState.filter === 'all' || (chapterState.filter === 'started' ? c.best?.done > 0 && !done(c) : done(c)));
+    const groups = new Map();
+    for (const c of shown) { if (!groups.has(c.group)) groups.set(c.group, []); groups.get(c.group).push(c); }
+    const hasWiki = !!document.getElementById('view-wiki');
+    const tile = (c) => {
+      const pct = percent(c.best?.done || 0, c.total);
+      return el(hasWiki ? 'a' : 'div', { class: `chapter-tile ${done(c) ? 'complete' : ''} ${c.best?.done ? '' : 'untouched'}`, href: hasWiki && c.id ? `#wiki/kapitel/${c.id}` : null, title: c.title }, [
+        chapterIcon(c.icon),
+        el('div', { class: 'ct-body' }, [
+          el('div', { class: 'ct-title' }, c.title),
+          el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct}%;--accent:${c.best?.color || 'var(--amethyst)'}` })),
+          el('div', { class: 'ct-meta' }, [
+            el('span', {}, `${c.best?.done || 0} / ${c.total} Quests`),
+            el('span', { class: 'ct-teams' }, (c.teams || []).slice(0, 5).map((t) => el('i', { style: `background:${t.color}`, title: `${t.team}: ${t.done} / ${c.total}` }))),
+            el('b', {}, done(c) ? '✔' : `${pct} %`),
+          ]),
+        ]),
+      ]);
+    };
+    fill(box, shown.length
+      ? [...groups].map(([g, cs]) => el('div', { class: 'ct-group' }, [g ? el('h4', {}, g) : null, el('div', { class: 'chapter-tiles' }, cs.map(tile))]))
+      : el('p', { class: 'empty' }, chapterState.filter === 'complete' ? 'Noch kein Kapitel komplett abgeschlossen.' : 'Noch kein Kapitel angefangen.'));
+  };
+  const chips = el('div', { class: 'chips' }, [['all', `Alle (${list.length})`], ['started', `Angefangen (${started.length - complete.length})`], ['complete', `Abgeschlossen (${complete.length})`]].map(([v, l]) =>
+    el('button', { class: `chip ${chapterState.filter === v ? 'active' : ''}`, onclick: (e) => { chapterState.filter = v; chips.querySelectorAll('.chip').forEach((x) => x.classList.toggle('active', x === e.currentTarget)); draw(); } }, l)));
+  draw();
+  // Echte Item-Symbole nachladen, sobald die Modpack-Daten da sind
+  if (window.MP && !MP.items) MP.load().then(() => { if (box.isConnected) draw(); }).catch(() => {});
+  return el('section', { class: 'card chapters-wide' }, [
+    el('div', { class: 'ct-head' }, [
+      el('div', {}, [el('h3', {}, 'Kapitel-Fortschritt'), el('p', { class: 'muted small' }, `${started.length} von ${list.length} Kapiteln angefangen · ${complete.length} komplett · Balken und Prozent zeigen das beste Team, Punkte alle Teams im Kapitel`)]),
+      chips,
+    ]),
+    box,
+  ]);
+}
+
 function renderModpack() {
   const mp = data.modpack;
   if (!mp) {
@@ -606,19 +657,9 @@ function renderModpack() {
       ]))),
     ]),
 
-    el('section', { class: 'grid-3 modpack-grid' }, [
-      el('div', { class: 'card chapters' }, [
-        el('h3', {}, 'Kapitel-Fortschritt'),
-        el('p', { class: 'muted small' }, 'Balken = bestes Team in diesem Kapitel'),
-        el('div', { class: 'bars' }, mp.chapters.map((c) => el('div', { class: 'chapter-row' }, [
-          blockIcon(c.icon || 'minecraft:book'),
-          el('div', { class: 'bar-row', style: 'flex:1' }, [
-            el('span', {}, c.title),
-            el('span', { class: 'num' }, c.best && c.best.done ? `${c.best.done}/${c.total} · ${c.best.team}` : `0/${c.total}`),
-            el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${percent(c.best?.done || 0, c.total)}%;--accent:${c.best?.color || 'var(--amethyst)'}` })),
-          ]),
-        ]))),
-      ]),
+    chapterProgress(mp),
+
+    el('section', { class: 'grid-2 modpack-grid' }, [
       el('div', { class: 'card' }, [
         el('h3', {}, 'Zuletzt abgeschlossene Quests'),
         el('div', { class: 'feed' }, feedList(data.feed.filter((e) => e.kind === 'quest' || e.kind === 'chapter'), 15)),

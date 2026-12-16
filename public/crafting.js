@@ -59,9 +59,8 @@ const MP = {
     if (ic && !Array.isArray(ic) && ic.c) {
       const [t, l, r] = ic.c;
       return el('span', { class: `mi cube ${cls}` }, [
-        el('i', { class: 'top', style: `background-image:${url(t)}` }),
-        el('i', { class: 'left', style: `background-image:${url(l)}` }),
-        el('i', { class: 'right', style: `background-image:${url(r)}` }),
+        // Eingefärbte Blöcke (z. B. Laub) wie im Spiel: Graustufen-Textur × Farbe
+        ...[['top', t], ['left', l], ['right', r]].map(([k, i]) => el('i', { class: k, style: `background-image:${url(i)}${ic.k ? `;${tintStyle(url(i), ic.k, '100% auto', 'top')}` : ''}` })),
       ]);
     }
     // Ausschnitt aus einer größeren Textur (Schild, Truhe, Bett, Banner, Köpfe …)

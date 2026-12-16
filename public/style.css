@@ -646,3 +646,26 @@ input[type="text"], input[type="search"], input:not([type]), textarea { cursor: 
   100% { transform: rotate(0deg); }
 }
 html.swinging, html.swinging * { cursor: none !important; }
+
+/* ---------- Kapitel-Fortschritt (Modpack) ---------- */
+.chapters-wide { margin-bottom: 20px; }
+.ct-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.ct-head .chips { margin: 0; }
+.ct-group h4 { font-family: var(--pixel); font-size: 15px; color: var(--muted); margin: 16px 0 8px; letter-spacing: .03em; }
+.chapter-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.chapter-tile { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid transparent; color: var(--text); text-decoration: none; min-width: 0; }
+a.chapter-tile:hover { border-color: var(--grass); }
+.chapter-tile.untouched { opacity: .6; }
+.chapter-tile.untouched:hover { opacity: 1; }
+.chapter-tile.complete { border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: color-mix(in srgb, var(--gold) 10%, var(--surface-2)); }
+.chapter-tile .slot, .chapter-tile > img { flex: none; }
+.chapter-tile > img { width: 28px; height: 28px; image-rendering: pixelated; }
+.ct-body { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.ct-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.ct-meta b { margin-left: auto; color: var(--text); font-weight: 600; }
+.chapter-tile.complete .ct-meta b { color: var(--gold); }
+.ct-teams { display: flex; gap: 3px; }
+.ct-teams i { width: 8px; height: 8px; border-radius: 2px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }

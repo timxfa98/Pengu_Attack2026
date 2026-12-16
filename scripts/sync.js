@@ -200,6 +200,8 @@ async function downloadOnce() {
       ]) {
         await downloadTree(client, remote, path.join(ftb, local));
       }
+      // Kapitelgruppen (Reihenfolge und Überschriften im Questbuch)
+      await client.downloadTo(path.join(ftb, 'chapter_groups.json5'), path.posix.join(quests, 'chapter_groups.json5')).catch(() => {});
     }
   } finally {
     client.close();
