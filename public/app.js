@@ -709,9 +709,11 @@ async function load(first = false) {
     $('#updated').textContent = 'Stand: ' + new Date(data.generatedAt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
     fill($('#player-names'), data.players.map((p) => el('option', { value: p.name })));
     renderOverview(first);
+    if (first) Intro.ready();
     route();
   } catch (err) {
     $('#updated').textContent = 'Daten konnten nicht geladen werden';
+    if (first) Intro.ready();
     console.error(err);
   }
   setTimeout(load, (data?.refreshSeconds || 60) * 1000);
