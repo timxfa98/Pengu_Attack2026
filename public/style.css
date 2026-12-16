@@ -471,3 +471,17 @@ a.has-tip { cursor: pointer; }
 #intro.ready .intro-skip { animation: intro-fade .5s forwards, intro-pulse 1.6s .5s ease-in-out infinite; }
 @keyframes intro-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.97); } }
 @media (prefers-reduced-motion: reduce) { #intro.ready .intro-skip { animation: intro-fade .01s forwards; } }
+
+/* ---------- Figur in der Übersicht: Klick lässt sie zerplatzen und neu entstehen ---------- */
+.hero-figure { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; }
+.hero-figure:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+.hero-figure:hover .hero-logo { filter: drop-shadow(0 10px 0 rgba(0, 0, 0, .4)) drop-shadow(0 0 14px rgba(179, 136, 255, .45)); }
+.morph-canvas { position: fixed; z-index: 50; pointer-events: none; }
+.nametag {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  padding: 3px 8px; font: 500 15px var(--pixel); color: #fff; white-space: nowrap;
+  background: rgba(0, 0, 0, .55); opacity: 0; pointer-events: none;
+}
+.nametag.show { animation: nametag 2.8s ease forwards; }
+@keyframes nametag { 0% { opacity: 0; transform: translate(-50%, 6px); } 12%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+@media (max-width: 560px) { .hero-figure { display: none; } }
