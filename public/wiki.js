@@ -58,7 +58,7 @@ const n = (x) => Number(x).toLocaleString('de-DE');
 // Zahlen und Listen kommen live aus den Daten.
 const ARTICLES = [
   {
-    slug: 'willkommen', title: 'Willkommen auf penguattack2026', group: 'Allgemein',
+    slug: 'willkommen', title: 'Willkommen auf PenguAttack 2026', group: 'Allgemein',
     body: () => {
       const m = MP.meta;
       const quests = Wiki.quests?.chapters || [];
@@ -75,7 +75,7 @@ const ARTICLES = [
 - Die **Suche** oben durchsucht alle Artikel, Mods, Items und Quest-Texte – auch nach Wörtern im Beschreibungstext.
 - Jedes Item hat eine eigene Seite mit Rezept, weiteren Herstellungswegen, Verwendung und den Quests, in denen es vorkommt.
 - Im Reiter [Crafting](#crafting) siehst du jedes Rezept in einer Werkbank wie im Spiel.
-- Fortschritt und Statistiken aller Spieler findest du in der [Übersicht](#uebersicht) und unter [Modpack](#modpack).`;
+- Fortschritt und Statistiken aller Spieler findest du in der [Übersicht](#uebersicht) und unter [Quests](#quests).`;
     },
   },
   {
@@ -145,7 +145,7 @@ ${Object.entries(counts).filter(([t]) => !vanilla.includes(t) && !t.startsWith('
 Im Team teilt ihr den Fortschritt: Erledigt einer eine Quest, gilt sie für alle${has('ftbteams') ? ' (siehe [Teams](#wiki/a/teams))' : ''}.
 
 ## Alle Kapitel
-Alle Quests samt Beschreibungen, Aufgaben und Belohnungen stehen unter [Quest-Kapitel](#wiki/kapitel). Wie weit jedes Team ist, zeigt der Reiter [Modpack](#modpack).`,
+Alle Quests samt Beschreibungen, Aufgaben und Belohnungen stehen unter [Quest-Kapitel](#wiki/kapitel). Wie weit jedes Team ist, zeigt der Reiter [Quests](#quests).`,
   },
   {
     slug: 'chunks', title: 'Chunks beanspruchen & laden', group: 'Modpack', mod: 'ftbchunks',
@@ -162,7 +162,7 @@ Die Weltkarte öffnest du mit **M** (Standardbelegung). Rechts oben auf dem Bild
 ## Chunks dauerhaft laden
 Beanspruchte Chunks kannst du zusätzlich **dauerhaft laden** (Force-Load, auf der Karte mit gedrückter **Umschalttaste** und Linksklick). Dann laufen Maschinen und Farmen dort weiter, auch wenn du weit weg oder offline bist. Weil das den Server belastet, ist die Anzahl begrenzt.
 
-Wie viele Chunks jedes Team beansprucht und lädt, steht im Reiter [Modpack](#modpack).`,
+Wie viele Chunks jedes Team beansprucht und lädt, steht im Reiter [Quests](#quests).`,
   },
   {
     slug: 'teams', title: 'Teams', group: 'Modpack', mod: 'ftbteams',

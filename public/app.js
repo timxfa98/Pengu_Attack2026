@@ -1,4 +1,4 @@
-// penguattack2026 Dashboard – lädt data/stats.json und rendert Übersicht, Ranglisten und Spielerprofile.
+// PenguAttack 2026 Dashboard – lädt data/stats.json und rendert Übersicht, Ranglisten und Spielerprofile.
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat('de-DE');
 const nf1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
@@ -273,7 +273,7 @@ const KIND_COLORS = {
   advancement: 'var(--grass)', quest: 'var(--amethyst)', chapter: 'var(--gold)', death: 'var(--redstone)',
   boss: 'var(--amethyst)', milestone: 'var(--diamond)', find: 'var(--diamond)', playtime: 'var(--grass)', achievement: 'var(--gold)', title: 'var(--gold)', join: 'var(--emerald)',
 };
-// Was ein Ereignis bedeutet – für Tooltips im Feed, im Profil und im Modpack-Reiter
+// Was ein Ereignis bedeutet – für Tooltips im Feed, im Profil und im Quests-Reiter
 function eventTip(ev) {
   const c = KIND_COLORS[ev.kind];
   switch (ev.kind) {
@@ -288,7 +288,7 @@ function eventTip(ev) {
     case 'boss': return [T.title(ev.title, c), T.line(`Boss besiegt${ev.count > 1 ? ` (${ev.count}×)` : ''}. Einer der schwersten Kämpfe im Spiel.`), T.when(ev)];
     case 'find': return [T.title(ev.title, c), T.line('Selbst abgebaut seit dem letzten Abruf.'), T.when(ev)];
     case 'playtime': return [T.title(`${ev.title} Spielzeit`, c), T.line('Meilenstein der gesamten Spielzeit auf dem Server.'), T.when(ev)];
-    case 'achievement': return [T.title(ev.title, TIERS[ev.tier] || c), T.sub(ev.tier && TIER_INFO[ev.tier]), T.line(ev.desc), T.line('Eigener Erfolg von penguattack2026', 'muted'), T.when(ev)];
+    case 'achievement': return [T.title(ev.title, TIERS[ev.tier] || c), T.sub(ev.tier && TIER_INFO[ev.tier]), T.line(ev.desc), T.line('Eigener Erfolg von PenguAttack 2026', 'muted'), T.when(ev)];
     case 'title': return [T.title(`Titel „${ev.title}“`, c), T.line(ev.desc), T.line(ev.detail, 'muted'), T.when(ev)];
     case 'milestone': {
       const x = milestoneList().find((m) => m.id === milestoneId(ev.key, ev.goal));
@@ -638,7 +638,7 @@ function renderModpack() {
   const mods = data.totals.byMod.filter((m) => m.mod !== 'minecraft');
 
   fill($('#modpack'), [
-    el('div', { class: 'section-head page-head' }, [el('h2', {}, mp.name), el('p', {}, 'Quests, Teams und Chunks aus FTB Quests, FTB Teams und FTB Chunks')]),
+    el('div', { class: 'section-head page-head' }, [el('h2', {}, 'Quest-Fortschritt'), el('p', {}, `${mp.name} · Quests, Teams und Chunks aus FTB Quests, FTB Teams und FTB Chunks`)]),
     el('div', { class: 'hero-kpis' }, [
       statCard('Quests abgeschlossen', fmt.num(mp.questsDone), `von ${fmt.num(mp.totalQuests)} Quests im Modpack (alle Teams zusammen)`, 'var(--amethyst)', slot(tex('item/written_book'))),
       statCard('Kapitel', fmt.num(mp.totalChapters), `${mp.chapters.filter((c) => c.started).length} davon angefangen`, 'var(--gold)', slot(tex('item/book'))),
@@ -804,7 +804,8 @@ function renderPlayers(name) {
 const VIEWS = ['uebersicht', 'ranglisten', 'spieler', 'modpack', 'verlauf', 'crafting', 'wiki'];
 function route() {
   if (!data) return;
-  const [view, arg] = location.hash.slice(1).split('/');
+  let [view, arg] = location.hash.slice(1).split('/');
+  if (view === 'quests') view = 'modpack'; // Reiter heißt „Quests“, intern weiter „modpack“
   const current = VIEWS.includes(view) ? view : 'uebersicht';
   for (const v of VIEWS) $('#view-' + v).hidden = v !== current;
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === current));

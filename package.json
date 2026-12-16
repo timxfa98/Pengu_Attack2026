@@ -2,7 +2,7 @@
   "name": "penguattack2026",
   "version": "1.0.0",
   "private": true,
-  "description": "Minecraft-Statistik-Dashboard für penguattack2026",
+  "description": "Minecraft-Statistik-Dashboard für PenguAttack 2026",
   "main": "server.js",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",

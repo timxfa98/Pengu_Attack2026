@@ -1,4 +1,4 @@
-// penguattack2026 – kleiner Webserver ohne Framework. Liefert das Dashboard aus und
+// PenguAttack 2026 – kleiner Webserver ohne Framework. Liefert das Dashboard aus und
 // gleicht in einem festen Intervall die Daten per FTP mit dem Minecraft-Server ab.
 //   node server.js           -> echte Daten (FTP-Zugang in .env)
 //   node server.js --demo    -> Beispieldaten
@@ -43,7 +43,7 @@ const server = http.createServer((req, res) => {
 runSync().then(() => {
   if (!demo) setInterval(runSync, config.syncSeconds * 1000);
   server.listen(port, () => {
-    console.log(`\n  penguattack2026 Dashboard läuft auf http://localhost:${port}`);
+    console.log(`\n  PenguAttack 2026 Dashboard läuft auf http://localhost:${port}`);
     console.log(demo ? '  Modus: DEMO (Beispieldaten)\n' : `  FTP-Sync alle ${config.syncSeconds} s\n`);
   });
 });

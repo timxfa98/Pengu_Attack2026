@@ -1,6 +1,6 @@
-# penguattack2026 – Minecraft-Statistik-Dashboard
+# PenguAttack 2026 – Minecraft-Statistik-Dashboard
 
-Zeigt die Statistiken des penguattack2026-Minecraft-Servers an:
+Zeigt die Statistiken des PenguAttack-2026-Minecraft-Servers an:
 
 - **Übersicht** – Gesamtstatistiken aller Spieler, Hall of Fame (wer führt in welcher Disziplin),
   Spielzeit-Anteile, Strecke nach Fortbewegungsart, meist abgebaute/platzierte Blöcke, Mobs und Todesursachen
