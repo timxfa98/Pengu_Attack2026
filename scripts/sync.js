@@ -56,7 +56,7 @@ async function downloadDir(client, remote, local, { optional = false } = {}) {
   try {
     files = (await client.list(remote)).filter((f) => f.isFile && f.name.endsWith('.json'));
   } catch (err) {
-    if (optional) return console.warn(`  ${remote} nicht gefunden – übersprungen`);
+    if (optional && !client.closed) return console.warn(`  ${remote} nicht gefunden – übersprungen`);
     throw err;
   }
   const via = new Set();
@@ -104,8 +104,13 @@ async function readLevelName(client, root) {
 
 // Lädt alle .json5-Dateien eines Ordners samt Unterordnern (fehlende Ordner werden übersprungen)
 async function downloadTree(client, remote, local) {
-  const entries = await client.list(remote).catch(() => null);
-  if (!entries) return;
+  let entries;
+  try {
+    entries = await client.list(remote);
+  } catch (err) {
+    if (client.closed) throw err; // Verbindung weg → ganzer Download wird wiederholt
+    return; // Ordner gibt es nicht
+  }
   fs.mkdirSync(local, { recursive: true });
   for (const e of entries) {
     if (e.isDirectory) await downloadTree(client, path.posix.join(remote, e.name), path.join(local, e.name));
@@ -125,7 +130,21 @@ async function loadLang() {
   return {};
 }
 
+// G-Portal trennt die FTP-Verbindung gelegentlich mitten im Download – dann neu verbinden und nochmal
 async function download() {
+  const tries = 3;
+  for (let i = 1; ; i++) {
+    try {
+      return await downloadOnce();
+    } catch (err) {
+      if (i >= tries || /müssen gesetzt sein|530|Login/i.test(err.message)) throw err;
+      console.log(`${process.env.GITHUB_ACTIONS ? '::warning title=Sync::' : '  '}FTP-Versuch ${i} abgebrochen (${err.message}) – neuer Versuch`);
+      await new Promise((r) => setTimeout(r, 10000 * i));
+    }
+  }
+}
+
+async function downloadOnce() {
   const { Client } = require('basic-ftp');
   const { FTP_HOST, FTP_PORT, FTP_USER, FTP_PASSWORD, FTP_SECURE } = process.env;
   if (!FTP_HOST || !FTP_USER || !FTP_PASSWORD) {
