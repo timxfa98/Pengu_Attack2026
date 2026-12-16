@@ -448,3 +448,9 @@ a.has-tip { cursor: pointer; }
 .ms-titles { margin-top: 12px; }
 .award .crown.star { color: var(--diamond); text-shadow: 0 2px 0 #000, 0 0 10px rgba(79, 216, 224, .6); }
 .feed-milestone .what { color: var(--diamond); }
+/* Intro wartet auf Klick: Hinweis erst zeigen, wenn alles geladen ist */
+.intro-on #intro { cursor: pointer; }
+.intro-skip { animation: none; bottom: 9vh; font-size: 18px; color: #fff; text-shadow: 2px 2px 0 #000; }
+#intro.ready .intro-skip { animation: intro-fade .5s forwards, intro-pulse 1.6s .5s ease-in-out infinite; }
+@keyframes intro-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) { #intro.ready .intro-skip { animation: intro-fade .01s forwards; } }

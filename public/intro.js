@@ -20,10 +20,12 @@ const Intro = (() => {
   const xpFill = root.querySelector('.intro-xp i');
   const xpText = root.querySelector('.intro-status');
   let W = 0, H = 0, S = 0, cx = 0, cy = 0;
-  let dataReady = false, exitAt = null, finished = false;
+  let dataReady = false, exitAt = null, finished = false, prompted = false;
   let voxels = [];
   const glyphs = [];
   const dust = [];
+  const runes = []; // dauerhafte Zaubertisch-Runen, die zum Pinguin schweben
+  const sparks = []; // funkelnde Teilchen, die um den Pinguin kreisen
   let tiles = [];
   // Runen wie beim Zaubertisch – als eigene 3×5-Pixelmuster, damit keine Schrift fehlen kann
   const GLYPHS = Array.from({ length: 24 }, () => {
@@ -95,8 +97,8 @@ const Intro = (() => {
     ctx.clearRect(0, 0, W, H);
 
     const assembled = reduced ? 0 : 1.9;
-    // Titel und Untertitel stehen erst nach ~3 s komplett – danach noch gut 1,5 s zum Lesen
-    if (exitAt === null && ((t > assembled + 2.6 && dataReady) || t > 8)) startExit(t);
+    // Kein automatisches Ende: sobald alles steht, wartet das Intro auf einen Klick
+    if (!prompted && exitAt === null && dataReady && t > assembled + 1.2) { prompted = true; root.classList.add('ready'); }
     const ex = exitAt === null ? -1 : t - exitAt;
 
     // Hintergrund-Blöcke (fallen beim Abgang nacheinander weg)
@@ -151,6 +153,78 @@ const Intro = (() => {
     }
     ctx.globalAlpha = 1;
 
+    // ---------- Zaubertisch-Effekt, solange auf den Klick gewartet wird ----------
+    // Wie beim Verzauberungstisch: Runen lösen sich aus einem Ring „Bücherregale“,
+    // steigen kurz auf und gleiten dann im Bogen in den Pinguin hinein.
+    const idle = exitAt === null && t > assembled + 0.2;
+    const R = Math.min(W, H);
+    if (idle && Math.random() < (reduced ? 0.03 : 0.14)) {
+      const a = Math.random() * Math.PI * 2;
+      const r = R * (0.26 + Math.random() * 0.18);
+      const x0 = cx + Math.cos(a) * r, y0 = cy + Math.sin(a) * r * 0.75;
+      runes.push({
+        x0, y0,
+        x1: x0 + (cx - x0) * 0.25 + (Math.random() - 0.5) * S * 4, y1: y0 - R * (0.12 + Math.random() * 0.12), // Bogen nach oben
+        x2: cx + Math.cos(a) * S * 5, y2: cy + Math.sin(a) * S * 4,
+        life: 0, dur: 1.6 + Math.random() * 1.2,
+        bits: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+        color: Math.random() < 0.35 ? '#ffffff' : Math.random() < 0.5 ? '#d9c8ff' : '#a98bff',
+        size: Math.max(1.5, S * (0.11 + Math.random() * 0.06)),
+      });
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = runes.length - 1; i >= 0; i--) {
+      const r = runes[i];
+      if (ex >= 0) {
+        // Beim Klick fliegen die Runen nach außen weg
+        if (r.vx === undefined) { const d = Math.hypot(r.x - cx, r.y - cy) || 1; r.vx = (r.x - cx) / d * (500 + Math.random() * 500); r.vy = (r.y - cy) / d * (500 + Math.random() * 500); }
+        r.x += r.vx * dt; r.y += r.vy * dt;
+        r.alpha = Math.max(0, 1 - ex * 2.2);
+      } else {
+        r.life += dt;
+        const k = r.life / r.dur;
+        if (k >= 1) { runes.splice(i, 1); continue; }
+        const e = k * k * (3 - 2 * k); // sanft anfahren und abbremsen
+        const u = 1 - e;
+        r.x = u * u * r.x0 + 2 * u * e * r.x1 + e * e * r.x2;
+        r.y = u * u * r.y0 + 2 * u * e * r.y1 + e * e * r.y2 + Math.sin(r.life * 4 + i) * S * 0.15;
+        r.alpha = Math.min(1, k * 4) * Math.min(1, (1 - k) * 2.2) * (0.7 + Math.sin(r.life * 9 + i) * 0.3);
+      }
+      if (r.alpha <= 0) { if (ex >= 0) runes.splice(i, 1); continue; }
+      ctx.globalAlpha = r.alpha;
+      ctx.fillStyle = r.color;
+      for (const [bx, by] of r.bits) ctx.fillRect(Math.round(r.x + bx * r.size), Math.round(r.y + by * r.size), Math.ceil(r.size), Math.ceil(r.size));
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+
+    // Funkelnde Teilchen kreisen um den Pinguin und steigen langsam auf.
+    // Hier nur bewegen und die hintere Hälfte zeichnen – die vordere kommt nach dem Pinguin.
+    if (idle && Math.random() < (reduced ? 0.02 : 0.12)) {
+      sparks.push({
+        a: Math.random() * Math.PI * 2, r: S * (8 + Math.random() * 4), w: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 0.9),
+        cy: cy + (Math.random() - 0.2) * S * 7, vy: -S * (0.6 + Math.random() * 1.2), life: 0, dur: 2.2 + Math.random() * 1.8,
+        size: S * (0.1 + Math.random() * 0.08), color: Math.random() < 0.35 ? '#e7dcff' : Math.random() < 0.6 ? '#b388ff' : '#9cf36a',
+      });
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      if (ex >= 0) {
+        p.r += (900 + p.r * 2) * dt; p.a += p.w * dt;
+        p.alpha = Math.max(0, 1 - ex * 2);
+        if (p.alpha <= 0) { sparks.splice(i, 1); continue; }
+      } else {
+        p.life += dt;
+        if (p.life > p.dur) { sparks.splice(i, 1); continue; }
+        p.a += p.w * dt; p.cy += p.vy * dt;
+        const k = p.life / p.dur;
+        p.alpha = Math.min(1, k * 4) * Math.min(1, (1 - k) * 2.5) * (0.55 + Math.abs(Math.sin(p.life * 7 + i)) * 0.45);
+      }
+      p.x = cx + Math.cos(p.a) * p.r;
+      p.y = p.cy + Math.sin(p.a) * p.r * 0.28; // flache Umlaufbahn wirkt räumlich
+    }
+    drawSparks(false);
+
     // Pinguin-Blöcke fliegen ein und landen mit Staub
     const bob = exitAt === null && t > assembled ? Math.sin((t - assembled) * 3) * S * 0.25 : 0;
     for (const v of voxels) {
@@ -182,6 +256,8 @@ const Intro = (() => {
     }
     ctx.globalAlpha = 1;
 
+    drawSparks(true);
+
     // Schockwelle, sobald der Pinguin steht
     const sw = t - assembled;
     if (!reduced && sw > 0 && sw < 0.8 && exitAt === null) {
@@ -198,6 +274,21 @@ const Intro = (() => {
     if (ex > 1.4) finish();
   }
   let progress = 0;
+
+  // Kleines Pixel-Kreuz wie ein Minecraft-Funken; front = vordere Hälfte der Umlaufbahn
+  function drawSparks(front) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of sparks) {
+      if ((Math.sin(p.a) > 0) !== front) continue;
+      const z = Math.ceil(p.size);
+      ctx.globalAlpha = p.alpha * (front ? 1 : 0.6);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x - z / 2), Math.round(p.y - z * 1.5), z, z * 3);
+      ctx.fillRect(Math.round(p.x - z * 1.5), Math.round(p.y - z / 2), z * 3, z);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
 
   function startExit(t) {
     if (exitAt !== null) return;
