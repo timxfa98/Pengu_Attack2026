@@ -594,7 +594,7 @@ a.has-tip { cursor: var(--cursor-click); }
 .hit-text { margin-top: 2px; }
 .hit mark { background: rgba(245, 197, 66, .3); color: inherit; }
 .mi.crop > i { inset: auto; background-repeat: no-repeat; }
-.craft-tools .scope { margin: 0; }
+.craft-browser .scope { margin: 0 0 14px; }
 
 /* ---------- 3D-Spielermodell (skin3d.js) ---------- */
 .skin3d { position: relative; flex: none; perspective: calc(var(--u) * 140); }
@@ -669,3 +669,12 @@ a.chapter-tile:hover { border-color: var(--grass); }
 .ct-teams i { width: 8px; height: 8px; border-radius: 2px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* ---------- Crafting: größere Symbole, breiteres Raster ---------- */
+#view-crafting { max-width: 1800px; }
+.craft-layout { grid-template-columns: minmax(0, 1fr) 400px; }
+.craft-grid .slot-grid { gap: 2px; }
+.craft-grid .mc-slot { width: 54px; height: 54px; }
+.craft-grid .mc-slot .mi { font-size: 40px; }
+.chip .chip-n { margin-left: 6px; opacity: .65; font-size: .85em; }
+@media (max-width: 600px) { .craft-grid .mc-slot { width: 46px; height: 46px; } .craft-grid .mc-slot .mi { font-size: 34px; } }

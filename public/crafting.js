@@ -202,7 +202,13 @@ function itemGrid(ids, step = 120) {
 }
 
 // ---------- Reiter ----------
-const craftState = { q: '', limit: 240, all: false };
+const craftState = { q: '', limit: 240, cat: 'craft' };
+// Filter-Knöpfe: Gesamtlisten und Kategorien (Kategorie kommt aus den Item-Tags, siehe lib/collector.js)
+const CRAFT_FILTERS = [
+  ['all', 'Alle Items'], ['craft', 'Craftbar'], ['b', 'Blöcke'], ['t', 'Werkzeuge'], ['w', 'Waffen'],
+  ['a', 'Rüstung'], ['f', 'Nahrung'], ['m', 'Materialien'], ['i', 'Sonstiges'],
+];
+const craftSource = (cat) => (cat === 'all' ? MP.allItems : cat === 'craft' ? MP.craftable : MP.allItems.filter((id) => MP.items[id][3] === cat));
 const openItem = (id) => { location.hash = `#crafting/${encodeURIComponent(id)}`; };
 
 function itemDetail(id) {
@@ -228,7 +234,7 @@ function craftList() {
   const q = craftState.q.trim().toLowerCase();
   const terms = q.split(/\s+/).filter(Boolean);
   // Suche in Name, ID und Mod-Name; „@mod“ filtert nach Mod wie in JEI
-  const source = craftState.all ? MP.allItems : MP.craftable;
+  const source = craftSource(craftState.cat);
   const list = source.filter((id) => {
     if (!terms.length) return true;
     const hay = `${MP.name(id)} ${id} ${MP.modName(MP.modOf(id))}`.toLowerCase();
@@ -244,7 +250,7 @@ function craftList() {
 
 function renderCraftGrid(box, countNode) {
   const list = craftList();
-  countNode.textContent = `${list.length.toLocaleString('de-DE')} ${craftState.all ? 'Items' : 'craftbar'}`;
+  countNode.textContent = `${list.length.toLocaleString('de-DE')} Items`;
   fill(box, list.length ? [
     el('div', { class: 'slot-grid' }, list.slice(0, craftState.limit).map((id) => itemSlot(id))),
     list.length > craftState.limit ? el('button', { class: 'chip more', onclick: () => { craftState.limit += 480; renderCraftGrid(box, countNode); } }, `Mehr anzeigen (${(list.length - craftState.limit).toLocaleString('de-DE')} weitere)`) : null,
@@ -264,8 +270,9 @@ async function renderCrafting() {
   // Suche und Raster nur einmal aufbauen, damit Eingabe und Scrollposition erhalten bleiben
   if (!root.querySelector('.craft-layout')) {
     const input = el('input', { type: 'search', placeholder: 'Item suchen … (Name, ID oder @mod)', value: craftState.q, autocomplete: 'off', 'aria-label': 'Item suchen' });
-    // Umschalter: nur Items mit Werkbank-Rezept oder wirklich alle Items
-    const scope = el('div', { class: 'chips scope' }, [[false, 'Craftbar'], [true, 'Alle Items']].map(([v, l]) => el('button', { class: `chip ${craftState.all === v ? 'active' : ''}`, onclick: (e) => { craftState.all = v; craftState.limit = 240; scope.querySelectorAll('.chip').forEach((b) => b.classList.toggle('active', b === e.currentTarget)); renderCraftGrid(grid, count); } }, l)));
+    // Filter-Knöpfe mit Anzahl; leere Kategorien (z. B. ohne passende Tags) werden ausgeblendet
+    const scope = el('div', { class: 'chips scope' }, CRAFT_FILTERS.map(([v, l]) => [v, l, craftSource(v).length]).filter(([v, , n]) => n || v === 'all' || v === 'craft').map(([v, l, n]) =>
+      el('button', { class: `chip ${craftState.cat === v ? 'active' : ''}`, onclick: (e) => { craftState.cat = v; craftState.limit = 240; scope.querySelectorAll('.chip').forEach((b) => b.classList.toggle('active', b === e.currentTarget)); renderCraftGrid(grid, count); } }, [l, el('span', { class: 'chip-n' }, n.toLocaleString('de-DE'))])));
     const count = el('span', { class: 'muted small' });
     const grid = el('div', { class: 'craft-grid' });
     let timer;
@@ -277,7 +284,7 @@ async function renderCrafting() {
         el('p', {}, `${MP.craftable.length.toLocaleString('de-DE')} von ${MP.allItems.length.toLocaleString('de-DE')} Items mit Werkbank-Rezept · Minecraft ${m.mc}${m.loader ? ` · ${m.loader}` : ''} · ${m.mods.length} Mods`),
       ]),
       el('div', { class: 'craft-layout' }, [
-        el('div', { class: 'card craft-browser' }, [el('div', { class: 'craft-tools' }, [el('label', { class: 'craft-search' }, input), scope, count]), grid]),
+        el('div', { class: 'card craft-browser' }, [el('div', { class: 'craft-tools' }, [el('label', { class: 'craft-search' }, input), count]), scope, grid]),
         el('aside', { class: 'card craft-panel', id: 'craft-panel' }),
       ]),
     ]);
