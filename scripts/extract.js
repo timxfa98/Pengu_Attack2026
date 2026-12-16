@@ -97,22 +97,34 @@ function addDir(col, dir, prefix) {
 }
 
 // ---------- Vom Server holen ----------
-async function downloadAll(client, remote, local) {
+// Ordner spiegeln: nur neue oder geänderte Dateien laden (Größe + Änderungszeit laut FTP), gelöschte entfernen.
+// Der Stand steht in einer kleinen Manifest-Datei, die mit dem Actions-Cache erhalten bleibt.
+async function mirror(client, remote, local, manifest, stats = { total: 0, fresh: 0 }) {
   let entries;
-  try { entries = await client.list(remote); } catch (err) { if (client.closed) throw err; return 0; }
+  try { entries = await client.list(remote); } catch (err) { if (client.closed) throw err; return stats; }
   fs.mkdirSync(local, { recursive: true });
-  let n = 0;
+  const names = new Set(entries.map((e) => e.name));
+  // Leere Liste kann ein FTP-Aussetzer sein – dann lieber nichts löschen
+  if (names.size) for (const f of fs.readdirSync(local)) if (!names.has(f)) fs.rmSync(path.join(local, f), { recursive: true, force: true });
   for (const e of entries) {
-    if (e.isDirectory) n += await downloadAll(client, path.posix.join(remote, e.name), path.join(local, e.name));
-    else { await client.downloadTo(path.join(local, e.name), path.posix.join(remote, e.name)); n++; }
+    const r = path.posix.join(remote, e.name);
+    const l = path.join(local, e.name);
+    if (e.isDirectory) { await mirror(client, r, l, manifest, stats); continue; }
+    stats.total++;
+    const stamp = `${e.size}|${e.rawModifiedAt || ''}`;
+    if (manifest[r] === stamp && fs.existsSync(l)) continue;
+    await client.downloadTo(l, r);
+    manifest[r] = stamp;
+    stats.fresh++;
   }
-  return n;
+  return stats;
 }
 
 async function fromServer() {
   const { connect, locateServer, downloadTree } = require('./sync');
   const info = { mc: null, loader: null };
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  const tries = 5;
+  for (let attempt = 1; attempt <= tries; attempt++) {
     const client = await connect();
     try {
       const root = await locateServer(client);
@@ -162,10 +174,17 @@ async function fromServer() {
       log(`${jars.length} Mod-Jars auf dem Server, ${fresh} neu geladen`);
 
       // KubeJS-Daten (eigene Rezepte/Tags/Items des Modpacks) und Quests
-      fs.rmSync(path.join(CACHE, 'kubejs'), { recursive: true, force: true });
-      const kjs = (await downloadAll(client, path.posix.join(root, 'kubejs', 'data'), path.join(CACHE, 'kubejs', 'data')))
-        + (await downloadAll(client, path.posix.join(root, 'kubejs', 'assets'), path.join(CACHE, 'kubejs', 'assets')));
-      if (kjs) log(`KubeJS: ${kjs} Dateien`);
+      const manifestFile = path.join(CACHE, 'kubejs-manifest.json');
+      let manifest = {};
+      try { manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8')); } catch { /* erster Lauf */ }
+      const kjs = { total: 0, fresh: 0 };
+      try {
+        await mirror(client, path.posix.join(root, 'kubejs', 'data'), path.join(CACHE, 'kubejs', 'data'), manifest, kjs);
+        await mirror(client, path.posix.join(root, 'kubejs', 'assets'), path.join(CACHE, 'kubejs', 'assets'), manifest, kjs);
+      } finally {
+        fs.writeFileSync(manifestFile, JSON.stringify(manifest)); // auch bei Abbruch: Geladenes nicht nochmal holen
+      }
+      if (kjs.total) log(`KubeJS: ${kjs.total} Dateien, ${kjs.fresh} neu geladen`);
       const ftb = path.join(CACHE, 'extract-ftb');
       fs.rmSync(ftb, { recursive: true, force: true });
       const quests = path.posix.join(root, 'config', 'ftbquests', 'quests');
@@ -174,9 +193,10 @@ async function fromServer() {
       await client.downloadTo(path.join(ftb, 'chapter_groups.json5'), path.posix.join(quests, 'chapter_groups.json5')).catch(() => {});
       return info;
     } catch (err) {
-      if (attempt === 3 || /530|Login/i.test(err.message)) throw err;
-      log(`Verbindung abgebrochen (${err.message}) – neuer Versuch`, 'warning');
-      await new Promise((r) => setTimeout(r, 10000 * attempt));
+      if (attempt === tries || /530|Login/i.test(err.message)) throw err;
+      // Meist belegt gerade der Statistik-Abruf (Workflow „Sync & Deploy“) die Verbindung – der dauert etwa eine Minute
+      log(`Verbindung abgebrochen (${err.message}) – neuer Versuch in 75 s`, 'warning');
+      await new Promise((r) => setTimeout(r, 75000));
     } finally {
       client.close();
     }

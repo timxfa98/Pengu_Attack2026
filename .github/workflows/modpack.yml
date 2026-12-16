@@ -34,12 +34,14 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --omit=dev
-      # Mod-Jars und Minecraft-Client zwischenspeichern: beim nächsten Lauf werden nur geänderte Jars geladen
+      # Mod-Jars, KubeJS-Dateien und Minecraft-Client zwischenspeichern: beim nächsten Lauf wird nur Geändertes geladen
       - uses: actions/cache@v4
         with:
           path: |
             .cache/mods
             .cache/vanilla
+            .cache/kubejs
+            .cache/kubejs-manifest.json
           key: modpack-${{ github.run_id }}
           restore-keys: modpack-
       - name: Mods auslesen
