@@ -277,11 +277,9 @@ async function renderCrafting() {
     const grid = el('div', { class: 'craft-grid' });
     let timer;
     input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { craftState.q = input.value; craftState.limit = 240; renderCraftGrid(grid, count); }, 150); });
-    const m = MP.meta;
     fill(root, [
       el('div', { class: 'section-head' }, [
         el('h2', {}, 'Crafting'),
-        el('p', {}, `${MP.craftable.length.toLocaleString('de-DE')} von ${MP.allItems.length.toLocaleString('de-DE')} Items mit Werkbank-Rezept · Minecraft ${m.mc}${m.loader ? ` · ${m.loader}` : ''} · ${m.mods.length} Mods`),
       ]),
       el('div', { class: 'craft-layout' }, [
         el('div', { class: 'card craft-browser' }, [el('div', { class: 'craft-tools' }, [el('label', { class: 'craft-search' }, input), count]), scope, grid]),
