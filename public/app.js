@@ -806,3 +806,27 @@ async function load(first = false) {
   setTimeout(load, (data?.refreshSeconds || 60) * 1000);
 }
 load(true);
+
+// ---------- Mauszeiger: Spitzhacke schlägt beim Klick zu ----------
+// Ein echter Mauszeiger lässt sich nicht animieren. Beim Klick wird er daher kurz ausgeblendet
+// und an derselben Stelle schwingt eine gleich aussehende Spitzhacke um ihren Griff.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const pick = document.createElement('div');
+  pick.className = 'pick-swing';
+  pick.setAttribute('aria-hidden', 'true');
+  let timer = 0;
+  const place = (e) => { pick.style.left = `${e.clientX - 4}px`; pick.style.top = `${e.clientY - 6}px`; };
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (!pick.isConnected) document.body.append(pick);
+    place(e);
+    pick.classList.remove('go');
+    void pick.offsetWidth; // Animation neu starten, auch bei schnellen Klicks hintereinander
+    pick.classList.add('go');
+    document.documentElement.classList.add('swinging');
+    clearTimeout(timer);
+    timer = setTimeout(() => { pick.classList.remove('go'); document.documentElement.classList.remove('swinging'); }, 260);
+  });
+  document.addEventListener('pointermove', (e) => { if (pick.classList.contains('go')) place(e); });
+})();

@@ -635,3 +635,14 @@ a.has-tip { cursor: var(--cursor-click); }
 html, body { cursor: var(--cursor); }
 a, button, select, summary, label, [onclick], [role="button"], .mc-slot, .chip, .pick { cursor: var(--cursor-click); }
 input[type="text"], input[type="search"], input:not([type]), textarea { cursor: text; }
+/* Zuschlag-Animation: Drehpunkt am Griffende unten rechts, erst ausholen, dann nach vorn schlagen */
+.pick-swing { position: fixed; z-index: 10000; width: 32px; height: 32px; pointer-events: none; display: none;
+  background: url("img/pickaxe.png") 0 0 / 32px 32px no-repeat; image-rendering: pixelated; transform-origin: 27px 28px; }
+.pick-swing.go { display: block; animation: pick-swing .26s ease-out; }
+@keyframes pick-swing {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(28deg); }
+  55% { transform: rotate(-38deg); }
+  100% { transform: rotate(0deg); }
+}
+html.swinging, html.swinging * { cursor: none !important; }
