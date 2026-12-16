@@ -39,6 +39,13 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SECURE: ${{ secrets.FTP_SECURE }}
+      # Rezepte, Texturen und Wiki-Daten aus dem Branch „modpack-data“ (erzeugt vom Workflow „Modpack-Daten“)
+      - name: Modpack-Daten einbinden
+        continue-on-error: true
+        run: |
+          git fetch -q --depth=1 origin modpack-data
+          mkdir -p public/data/modpack
+          git archive FETCH_HEAD | tar -x -C public/data/modpack
       - uses: actions/configure-pages@v5
       # Versionsnummer an CSS/JS hängen, damit Browser nach einem Update keine alten Dateien mischen
       - name: Cache-Busting

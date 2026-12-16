@@ -1,0 +1,68 @@
+# Liest einmal täglich Rezepte, Items, Texturen, Mod-Infos und Quests aus den Mod-Jars des Servers
+# (für die Reiter „Crafting“ und „Wiki“) und legt sie im Branch „modpack-data“ ab.
+# Danach wird die Seite neu gebaut. Manuell startbar unter Actions → Modpack-Daten → Run workflow.
+name: Modpack-Daten
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - scripts/extract.js
+      - lib/collector.js
+      - lib/archive.js
+      - lib/modpack.js
+      - .github/workflows/modpack.yml
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: modpack-data
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev
+      # Mod-Jars und Minecraft-Client zwischenspeichern: beim nächsten Lauf werden nur geänderte Jars geladen
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/mods
+            .cache/vanilla
+          key: modpack-${{ github.run_id }}
+          restore-keys: modpack-
+      - name: Mods auslesen
+        run: node scripts/extract.js
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SECURE: ${{ secrets.FTP_SECURE }}
+      # Ein einziger Commit, der jedes Mal ersetzt wird – so wächst das Repository nicht
+      - name: In Branch modpack-data ablegen
+        working-directory: .cache/modpack-out
+        run: |
+          git init -q -b modpack-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Modpack-Daten vom $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" modpack-data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Seite neu bauen
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

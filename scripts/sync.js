@@ -12,7 +12,8 @@ const { diffEvents, updateMilestones, updateTimeline } = require('../lib/history
 
 const ROOT = path.join(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
-const CACHE = path.join(ROOT, '.cache');
+// Eigener Unterordner: .cache/mods und .cache/vanilla (Modpack-Daten) bleiben beim Abruf erhalten
+const CACHE = path.join(ROOT, '.cache', 'server');
 const OUT = path.join(ROOT, 'public', 'data', 'stats.json');
 const LANG_URL = 'https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/lang/de_de.json';
 
@@ -144,22 +145,27 @@ async function download() {
   }
 }
 
-async function downloadOnce() {
+// Verbindung zum G-Portal-FTP mit den Zugangsdaten aus den Umgebungsvariablen
+async function connect() {
   const { Client } = require('basic-ftp');
   const { FTP_HOST, FTP_PORT, FTP_USER, FTP_PASSWORD, FTP_SECURE } = process.env;
   if (!FTP_HOST || !FTP_USER || !FTP_PASSWORD) {
     throw new Error('FTP_HOST, FTP_USER und FTP_PASSWORD müssen gesetzt sein (siehe .env.example)');
   }
-
   const client = new Client(30000);
   try {
-    await client.access({
-      host: FTP_HOST,
-      port: Number(FTP_PORT || 21),
-      user: FTP_USER,
-      password: FTP_PASSWORD,
-      secure: FTP_SECURE === 'true',
-    });
+    await client.access({ host: FTP_HOST, port: Number(FTP_PORT || 21), user: FTP_USER, password: FTP_PASSWORD, secure: FTP_SECURE === 'true' });
+  } catch (err) {
+    client.close();
+    throw err;
+  }
+  return client;
+}
+
+async function downloadOnce() {
+
+  const client = await connect();
+  try {
     fs.rmSync(CACHE, { recursive: true, force: true });
     fs.mkdirSync(CACHE, { recursive: true });
     const root = await locateServer(client);
@@ -271,7 +277,7 @@ async function sync({ demo = false } = {}) {
   return data;
 }
 
-module.exports = { sync };
+module.exports = { sync, connect, locateServer, downloadTree };
 
 if (require.main === module) {
   sync({ demo: process.argv.includes('--demo') }).catch((err) => {

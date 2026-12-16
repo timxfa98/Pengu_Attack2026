@@ -56,6 +56,29 @@ Außerdem in `config.json`:
 - `worldName`: Name des Weltordners (steht als `level-name` in der `server.properties`, Standard `world`)
 - `remoteDir`: Ordner, in dem die Serverdateien liegen, wenn man sich per FTP verbindet (meist `/`)
 
+## Crafting und Wiki
+
+```
+Mod-Jars (FTP) + Minecraft-Client ──▶ scripts/extract.js ──▶ Branch „modpack-data“ ──▶ public/data/modpack/
+```
+
+Rezepte, Item-Namen, Texturen, Mod-Infos und Quests stehen in den Mod-Jars auf dem Server. Der Workflow
+**Modpack-Daten** (`.github/workflows/modpack.yml`) lädt sie einmal täglich per FTP (beim nächsten Lauf nur
+geänderte Jars), dazu den offiziellen Minecraft-Client der Server-Version für die Vanilla-Rezepte. Das
+Ergebnis landet als einzelner Commit im Branch `modpack-data` und wird beim Deployment nach
+`public/data/modpack/` kopiert. Manuell starten: Actions → Modpack-Daten → Run workflow.
+
+- **Crafting:** alle Items mit Werkbank-Rezept, Suche nach Name, ID oder `@mod`, Rezept in einer Werkbank
+  wie im Spiel. Tag-Zutaten wechseln im Sekundentakt.
+- **Wiki:** Artikel (nur zu Mods, die wirklich installiert sind), eine Seite pro Mod, Item und Quest-Kapitel
+  sowie Seiten zu den Dashboard-Erfolgen, -Titeln und -Meilensteinen. Die Volltextsuche durchsucht alles,
+  auch Quest-Beschreibungen.
+- **Grenzen:** Rezepte, die das Modpack per KubeJS-*Skript* ändert, sind nicht zu sehen (KubeJS-*Daten*
+  unter `kubejs/data` schon). Blöcke mit Sondermodellen (Truhen, Betten …) zeigen nur eine Textur.
+
+Lokal ohne Zugangsdaten: `node scripts/extract.js --vanilla` erzeugt die Daten nur für Vanilla-Minecraft
+(plus Beispiel-Quests) und kopiert sie direkt nach `public/data/modpack/`.
+
 ## Lokal ausprobieren
 
 Node.js 22 oder neuer muss installiert sein.
@@ -95,6 +118,11 @@ mit einigen Minuten Verspätung aus.
 | `public/shared.js` | Titel und Erfolge – genutzt vom Dashboard und vom Sync |
 | `lib/demo.js` | Beispieldaten im echten Minecraft-Format |
 | `scripts/sync.js` | FTP-Download, Namensauflösung und Erzeugen von `public/data/stats.json` |
+| `scripts/extract.js` | Liest Mod-Jars, Minecraft-Client und Quests für Crafting und Wiki aus |
+| `lib/collector.js` | Rezepte, Tags, Namen, Modelle und Texturen sammeln und kompakt aufbereiten |
+| `lib/archive.js` | Kleiner ZIP/JAR- und TAR-Leser ohne Abhängigkeiten |
+| `public/crafting.js`, `public/wiki.js` | Reiter Crafting und Wiki |
 | `server.js` | Optionaler Webserver mit regelmäßigem Sync |
 | `public/` | Das Dashboard (HTML/CSS/JS) |
 | `.github/workflows/deploy.yml` | Automatischer Sync und Veröffentlichung über GitHub Pages |
+| `.github/workflows/modpack.yml` | Tägliches Auslesen der Mod-Jars in den Branch `modpack-data` |

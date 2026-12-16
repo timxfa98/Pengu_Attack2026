@@ -171,7 +171,7 @@ h3 { font-family: var(--pixel); font-size: 19px; font-weight: 500; margin: 0 0 1
 
 /* ---------- Hall of Fame ---------- */
 .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.award { display: flex; gap: 14px; align-items: center; padding: 16px; cursor: pointer; transition: transform .15s; text-decoration: none; }
+.award { display: flex; gap: 14px; align-items: center; padding: 16px; cursor: var(--cursor-click); transition: transform .15s; text-decoration: none; }
 .award:hover { transform: translateY(-3px); }
 .award .head { width: 52px; height: 52px; }
 /* Item-Symbol als Abzeichen unten rechts auf dem Spielerkopf */
@@ -226,7 +226,7 @@ h3 { font-family: var(--pixel); font-size: 19px; font-weight: 500; margin: 0 0 1
   background: var(--surface-2);
   border: 0;
   padding: 8px 14px;
-  cursor: pointer;
+  cursor: var(--cursor-click);
   clip-path: var(--notch-sm);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .35);
 }
@@ -246,7 +246,7 @@ h3 { font-family: var(--pixel); font-size: 19px; font-weight: 500; margin: 0 0 1
   align-items: center;
   padding: 6px 8px;
   margin: 0 -8px;
-  cursor: pointer;
+  cursor: var(--cursor-click);
   text-decoration: none;
 }
 .rank-row:hover { background: var(--surface-2); }
@@ -259,7 +259,7 @@ h3 { font-family: var(--pixel); font-size: 19px; font-weight: 500; margin: 0 0 1
 .pos-1 { color: var(--gold); text-shadow: 0 0 12px rgba(245, 197, 66, .5); }
 .pos-2 { color: var(--iron); }
 .pos-3 { color: var(--copper); }
-.more { margin-top: 10px; background: none; border: 0; color: var(--muted); font: 500 14px var(--pixel); cursor: pointer; padding: 4px 0; }
+.more { margin-top: 10px; background: none; border: 0; color: var(--muted); font: 500 14px var(--pixel); cursor: var(--cursor-click); padding: 4px 0; }
 .more:hover { color: var(--text); }
 
 /* ---------- Spieler ---------- */
@@ -279,7 +279,7 @@ h3 { font-family: var(--pixel); font-size: 19px; font-weight: 500; margin: 0 0 1
 .pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 
 .profile-head { display: flex; gap: 28px; align-items: center; overflow: hidden; }
-.profile-head .body { height: 190px; image-rendering: pixelated; filter: drop-shadow(0 8px 0 rgba(0, 0, 0, .4)); flex: none; }
+.profile-head .body { flex: none; padding: 6px 18px; filter: drop-shadow(0 10px 6px rgba(0, 0, 0, .45)); }
 .profile-head h2 { font-family: var(--pixel); font-size: clamp(30px, 6vw, 48px); margin: 0; }
 .profile-head .muted { color: var(--muted); margin: 4px 0 14px; }
 .badges { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -304,7 +304,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
   .picker { display: flex; overflow-x: auto; margin: 0 -16px 20px; padding: 0 16px 6px; scroll-snap-type: x mandatory; }
   .pick { flex: none; scroll-snap-align: start; }
   .profile-head { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .profile-head .body { height: 140px; }
+  .profile-head .body { align-self: center; padding: 6px 0; }
   .kpi-big .value { font-size: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -380,8 +380,8 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px
 }
 
 /* ---------- Tooltip im Stil der Minecraft-Item-Tooltips ---------- */
-.has-tip { cursor: help; }
-a.has-tip { cursor: pointer; }
+.has-tip { cursor: var(--cursor); }
+a.has-tip { cursor: var(--cursor-click); }
 .feed-text .what.has-tip { text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
 .mc-tip {
   position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none;
@@ -409,7 +409,7 @@ a.has-tip { cursor: pointer; }
 /* ---------- Intro-Animation (einmal pro Sitzung) ---------- */
 #intro { display: none; }
 .intro-on body { overflow: hidden; }
-.intro-on #intro { display: block; position: fixed; inset: 0; z-index: 1000; background: #12151a; cursor: pointer; }
+.intro-on #intro { display: block; position: fixed; inset: 0; z-index: 1000; background: #12151a; cursor: var(--cursor-click); }
 #intro.leaving { background: transparent; }
 #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .intro-text { position: absolute; left: 0; right: 0; top: 62%; display: grid; justify-items: center; gap: 10px; padding: 0 16px; text-align: center; pointer-events: none; transition: opacity .35s, transform .5s cubic-bezier(.5, -0.4, .7, 1), filter .4s; }
@@ -466,15 +466,172 @@ a.has-tip { cursor: pointer; }
 #verlauf > section { margin-top: 32px; }
 .demo-note { margin: 0 0 16px; padding: 8px 12px; font-size: 13px; color: var(--muted); border-left: 3px solid var(--gold, #d28e05); background: rgba(255,255,255,.03); }
 /* Intro wartet auf Klick: Hinweis erst zeigen, wenn alles geladen ist */
-.intro-on #intro { cursor: pointer; }
+.intro-on #intro { cursor: var(--cursor-click); }
 .intro-skip { animation: none; bottom: 9vh; font-size: 18px; color: #fff; text-shadow: 2px 2px 0 #000; }
 #intro.ready .intro-skip { animation: intro-fade .5s forwards, intro-pulse 1.6s .5s ease-in-out infinite; }
 @keyframes intro-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.97); } }
 @media (prefers-reduced-motion: reduce) { #intro.ready .intro-skip { animation: intro-fade .01s forwards; } }
 
 /* ---------- Figur in der Übersicht: Klick lässt sie zerplatzen und neu entstehen ---------- */
-.hero-figure { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; }
+.hero-figure { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: var(--cursor-click); }
 .hero-figure:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
 .hero-figure:hover .hero-logo { filter: drop-shadow(0 10px 0 rgba(0, 0, 0, .4)) drop-shadow(0 0 14px rgba(179, 136, 255, .45)); }
 .morph-canvas { position: fixed; z-index: 50; pointer-events: none; }
 @media (max-width: 560px) { .hero-figure { display: none; } }
+
+/* ---------- Navigation mit mehr Reitern ---------- */
+.nav { flex-wrap: wrap; }
+@media (max-width: 1320px) { .brand span { display: none; } .nav a { padding: 7px 10px; font-size: 16px; } }
+
+/* ---------- Item-Symbole aus den Spieldateien ---------- */
+.mi { position: relative; display: inline-block; width: 1em; height: 1em; font-size: 32px; flex: none; }
+.mi > i { position: absolute; inset: 0; background-size: 100% auto; background-repeat: no-repeat; background-position: top; image-rendering: pixelated; }
+/* Isometrischer Block aus drei Seiten (oben, links, rechts) */
+.mi.cube > i { inset: auto; left: 0; top: 0; width: .5em; height: .5em; transform-origin: 0 0; }
+.mi.cube > .top { transform: translate(.5em, 0) matrix(.866, .5, -.866, .5, 0, 0); }
+.mi.cube > .left { transform: translate(.067em, .25em) matrix(.866, .5, 0, 1, 0, 0); filter: brightness(.82); }
+.mi.cube > .right { transform: translate(.5em, .5em) matrix(.866, -.5, 0, 1, 0, 0); filter: brightness(.62); }
+.mi.none { display: grid; place-items: center; font: 500 .55em/1 var(--pixel); width: 1.8em; height: 1.8em; color: #fff; background: #5d6470; }
+
+/* ---------- Slots und Fenster wie im Spiel ---------- */
+.mc-slot {
+  position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; cursor: var(--cursor-click);
+  background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737;
+}
+.mc-slot:hover { background: #a7a7a7; }
+.mc-slot .count { position: absolute; right: 1px; bottom: -2px; font: 500 15px var(--pixel); color: #fff; text-shadow: 2px 2px 0 #3f3f3f; }
+.mc-slot.big { width: 56px; height: 56px; }
+.mc-slot.big .mi { font-size: 40px; }
+.mc-slot.sm { width: 30px; height: 30px; border-width: 1px; }
+.mc-slot.sm .mi { font-size: 22px; }
+.mc-window {
+  display: inline-block; padding: 10px 14px 12px; background: #c6c6c6; color: #404040;
+  border: 3px solid; border-color: #fff #555 #555 #fff; box-shadow: 0 0 0 2px #000, 0 10px 0 rgba(0, 0, 0, .35);
+}
+.mc-window.small { padding: 8px 10px 10px; }
+.mc-window-title { display: flex; justify-content: space-between; gap: 12px; font: 500 16px var(--pixel); margin-bottom: 8px; }
+.mc-window .shapeless { font-size: 13px; color: #555; }
+.mc-craft { display: flex; align-items: center; gap: 18px; }
+.mc-grid { display: grid; grid-template-columns: repeat(3, 40px); }
+.mc-row { display: flex; flex-wrap: wrap; max-width: 240px; }
+.mc-arrow { position: relative; width: 34px; height: 22px; flex: none; }
+.mc-arrow::before { content: ''; position: absolute; left: 0; top: 8px; width: 20px; height: 6px; background: #8b8b8b; }
+.mc-arrow::after { content: ''; position: absolute; left: 20px; top: 0; border: 11px solid transparent; border-left: 12px solid #8b8b8b; border-right: 0; }
+.mc-recipe-id { margin-top: 8px; font: 11px Inter, sans-serif; color: #6b6b6b; }
+.tip-mod { color: #5555ff; font-style: italic; font-size: 13px; margin-top: 2px; }
+.tip-tag { color: #ffaa00; }
+
+/* ---------- Reiter Crafting ---------- */
+.craft-layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; align-items: start; }
+.craft-panel { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow: auto; }
+.craft-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.craft-search { flex: 1 1 260px; }
+.craft-search input, .craft-tools select, .wiki-search input {
+  width: 100%; padding: 10px 12px; font: 15px Inter, sans-serif; color: var(--text);
+  background: var(--slot); border: 2px solid var(--border); outline: none;
+}
+.craft-tools select { width: auto; max-width: 220px; }
+.craft-search input:focus, .wiki-search input:focus { border-color: var(--grass); }
+.slot-grid { display: flex; flex-wrap: wrap; gap: 0; }
+.craft-grid .more { margin-top: 14px; }
+.more-items { align-self: center; margin-left: 10px; }
+.item-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+.item-head h1, .item-head h2 { margin: 0; font-family: var(--pixel); font-weight: 500; }
+.item-head .wiki-link { margin-left: auto; text-decoration: none; }
+.recipe-pager { display: grid; justify-items: start; gap: 10px; }
+.pager { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.pager .chip { margin: 0; }
+.detail-block { margin-top: 22px; }
+.detail-block h3 { font-family: var(--pixel); font-weight: 500; margin: 0 0 10px; }
+.other-recipes { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px; }
+.craft-hint { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 30px 10px; }
+.source-note { margin-top: 18px; }
+@media (max-width: 900px) {
+  .craft-layout { grid-template-columns: 1fr; }
+  .craft-panel { position: static; max-height: none; order: -1; }
+}
+
+/* ---------- Reiter Wiki ---------- */
+.wiki-search { display: block; margin-bottom: 20px; padding: 12px; }
+.wiki-search input { font-size: 17px; padding: 12px 14px; }
+.crumbs { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+.crumbs a { color: var(--grass); text-decoration: none; }
+.wiki-hero h2 { font-family: var(--pixel); font-weight: 500; font-size: 30px; margin: 0; }
+.wiki-hero p { margin: 6px 0 20px; }
+.wiki-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.wiki-card h3 { font-family: var(--pixel); font-weight: 500; margin: 0 0 8px; color: var(--grass); }
+.wiki-card ul { margin: 0; padding-left: 18px; line-height: 1.8; }
+.wiki-card a, .wiki-article a { color: var(--diamond); }
+.mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.mod-card, .chapter-card { display: flex; align-items: center; gap: 12px; padding: 12px; color: var(--text); text-decoration: none; }
+.mod-card:hover, .chapter-card:hover, .hit:hover { background: var(--surface-2); }
+.mod-logo { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; flex: none; }
+.mod-logo.none { display: grid; place-items: center; background: var(--surface-2); font: 500 18px var(--pixel); }
+.mod-logo.big { width: 72px; height: 72px; }
+.mod-title { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.mod-desc p { white-space: pre-line; }
+.chapter-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.chapter-card span:nth-child(2) { flex: 1; }
+.wiki-article { max-width: 980px; line-height: 1.65; }
+.wiki-article h1 { font-family: var(--pixel); font-weight: 500; font-size: 30px; margin: 0 0 12px; }
+.wiki-article h2 { font-family: var(--pixel); font-weight: 500; font-size: 22px; margin: 26px 0 8px; color: var(--grass); }
+.wiki-article h3 { font-family: var(--pixel); font-weight: 500; font-size: 18px; margin: 18px 0 6px; }
+.wiki-article code, .tag { font: 13px ui-monospace, monospace; background: var(--slot); padding: 1px 6px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0; list-style: none; color: var(--muted); }
+.facts strong { color: var(--text); }
+.quest-list { display: grid; gap: 12px; }
+.quest { padding: 12px 14px; background: rgba(255, 255, 255, .025); border-left: 3px solid var(--border); scroll-margin-top: 100px; }
+.quest.target { border-left-color: var(--grass); background: rgba(124, 201, 79, .08); }
+.quest h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+.quest p { margin: 4px 0; }
+.quest-sub { color: var(--muted); font-style: italic; }
+.quest-block { margin-top: 8px; font-size: 14px; }
+.quest-block ul { margin: 4px 0 0; padding-left: 20px; }
+.quest-items { display: flex; flex-wrap: wrap; margin-top: 8px; }
+.search-hits { display: grid; gap: 8px; }
+.hit { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: var(--text); text-decoration: none; }
+.hit-type { display: grid; place-items: center; width: 30px; height: 30px; flex: none; background: var(--surface-2); font: 500 15px var(--pixel); color: var(--grass); }
+.hit-text { margin-top: 2px; }
+.hit mark { background: rgba(245, 197, 66, .3); color: inherit; }
+.mi.crop > i { inset: auto; background-repeat: no-repeat; }
+.craft-tools .scope { margin: 0; }
+
+/* ---------- 3D-Spielermodell (skin3d.js) ---------- */
+.skin3d { position: relative; flex: none; perspective: calc(var(--u) * 140); }
+.skin3d .model, .skin3d .bob, .skin3d .limb, .skin3d .cub { position: absolute; transform-style: preserve-3d; }
+.skin3d .model { inset: 0; transform: rotateX(-10deg) rotateY(-25deg); }
+.skin3d .limb, .skin3d .bob { inset: 0; }
+.skin3d .f { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; }
+/* Laufzyklus: Arme und Beine schwingen weich (sinusförmig) gegengleich um Schulter und Hüfte.
+   Der Körper senkt sich nur minimal an den Umkehrpunkten. Die Figur schaut schräg nach vorn in Laufrichtung. */
+.skin3d { --walk: 1.6s; }
+.skin3d .model { transform: rotateX(-12deg) rotateY(-38deg); }
+.skin3d.walking .leg-r, .skin3d.walking .leg-l { animation: skin-leg calc(var(--walk) / 2) ease-in-out infinite alternate var(--delay, 0s); }
+.skin3d.walking .arm-l, .skin3d.walking .arm-r { animation: skin-arm calc(var(--walk) / 2) ease-in-out infinite alternate var(--delay, 0s); }
+.skin3d.walking .leg-l, .skin3d.walking .arm-r { animation-direction: alternate-reverse; }
+.skin3d.walking .bob { animation: skin-bob calc(var(--walk) / 2) ease-in-out infinite var(--delay, 0s); }
+@keyframes skin-leg { from { transform: rotateX(24deg); } to { transform: rotateX(-24deg); } }
+@keyframes skin-arm { from { transform: rotateX(18deg); } to { transform: rotateX(-18deg); } }
+/* tiefster Punkt an den Umkehrpunkten, höchster beim Durchschwingen – nur ein halber Skin-Pixel */
+@keyframes skin-bob { 0%, 100% { transform: translateY(calc(var(--u) * .4)); } 50% { transform: translateY(0); } }
+/* Grasboden im Profil: Blöcke à 16 Skin-Pixel, laufen passend zur Schrittweite nach hinten weg */
+.skin3d .ground {
+  position: absolute; left: calc(var(--u) * -16); top: calc(var(--u) * -16); width: calc(var(--u) * 48); height: calc(var(--u) * 96);
+  transform: rotateX(90deg);
+  background:
+    linear-gradient(rgba(0,0,0,.22) 0 calc(var(--u) * .5), transparent 0) 0 0 / 100% calc(var(--u) * 16),
+    linear-gradient(90deg, rgba(0,0,0,.22) 0 calc(var(--u) * .5), transparent 0) 0 0 / calc(var(--u) * 16) 100%,
+    repeating-conic-gradient(#5d9c3a 0 25%, #6aac43 0 50%) 0 0 / calc(var(--u) * 4) calc(var(--u) * 4);
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+.skin3d.walking .ground { animation: skin-ground calc(var(--walk) * 16 / 19.5) linear infinite; }
+@keyframes skin-ground { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 calc(var(--u) * -16), 0 0, 0 calc(var(--u) * -16); } }
+.pick .skin3d { margin: -4px 0; }
+@media (prefers-reduced-motion: reduce) { .skin3d.walking * { animation: none !important; } }
+
+/* ---------- Mauszeiger: Eisenspitzhacke ---------- */
+:root { --cursor: url("img/pickaxe.png") 4 6, auto; --cursor-click: url("img/pickaxe.png") 4 6, pointer; }
+html, body { cursor: var(--cursor); }
+a, button, select, summary, label, [onclick], [role="button"], .mc-slot, .chip, .pick { cursor: var(--cursor-click); }
+input[type="text"], input[type="search"], input:not([type]), textarea { cursor: text; }

@@ -644,7 +644,7 @@ function renderPlayers(name) {
 
   fill($('#player-picker'), visible.length ? visible.map((p) => el('a', {
     class: `pick ${p === selected ? 'active' : ''}`, href: playerLink(p.name),
-  }, [head(p.name), el('span', {}, p.name)])) : el('p', { class: 'empty' },
+  }, [skinModel(p.name, 2), el('span', {}, p.name)])) : el('p', { class: 'empty' },
     data.players.length ? `Kein Spieler gefunden für „${query}“` : 'Noch keine Spieler auf dem Server gewesen.'));
 
   if (!selected) {
@@ -664,8 +664,7 @@ function renderPlayers(name) {
   const share = (key) => Math.round((p.stats[key] / Math.max(data.totals.stats[key], 1)) * 100);
   const sub = (key) => `Platz ${ranks[key][p.uuid]} von ${n} · ${share(key)} % vom Server`;
 
-  const body = el('img', { class: 'body', alt: '', src: `https://mc-heads.net/body/${encodeURIComponent(p.name)}/190` });
-  body.onerror = () => { body.onerror = null; body.src = 'https://mc-heads.net/body/MHF_Steve/190'; };
+  const body = el('div', { class: 'body' }, skinModel(p.name, 7, { animate: false }));
 
   fill($('#profile'), [
     el('div', { class: 'card profile-head' }, [
@@ -748,7 +747,7 @@ function renderPlayers(name) {
 }
 
 // ---------- Navigation ----------
-const VIEWS = ['uebersicht', 'ranglisten', 'spieler', 'modpack', 'verlauf'];
+const VIEWS = ['uebersicht', 'ranglisten', 'spieler', 'modpack', 'verlauf', 'crafting', 'wiki'];
 function route() {
   if (!data) return;
   const [view, arg] = location.hash.slice(1).split('/');
@@ -759,9 +758,18 @@ function route() {
   if (current === 'ranglisten') renderRankings();
   if (current === 'modpack') renderModpack();
   if (current === 'verlauf') renderHistory();
+  if (current === 'crafting') renderCrafting();
+  if (current === 'wiki') renderWiki();
   if (current === 'spieler') renderPlayers(arg && decodeURIComponent(arg));
 }
-window.addEventListener('hashchange', () => { route(); window.scrollTo({ top: 0 }); });
+// Beim Blättern im Crafting-Reiter (Item anklicken) die Scrollposition behalten
+let lastView = location.hash.slice(1).split('/')[0];
+window.addEventListener('hashchange', () => {
+  const view = location.hash.slice(1).split('/')[0];
+  route();
+  if (!(view === 'crafting' && lastView === 'crafting')) window.scrollTo({ top: 0 });
+  lastView = view;
+});
 
 $('#search').addEventListener('input', (e) => {
   const match = findPlayer(e.target.value.trim());
