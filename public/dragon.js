@@ -165,6 +165,8 @@
     el.style.width = el.style.height = `${box}px`;
     // Modell um seine Mitte drehen (Körpermitte liegt bei y≈16, z≈50)
     const center = `translate3d(0,${-16 * u}px,${50 * u}px)`;
+    // Treffer-Klasse nach dem roten Aufleuchten wieder entfernen
+    el.addEventListener('animationend', () => el.classList.remove('dragon-hit'));
     document.body.append(el);
 
     const VIEW = 65; // Grad: Kopf in Flugrichtung, leicht zum Betrachter gedreht (Dreiviertelansicht)
@@ -188,7 +190,7 @@
     el.addEventListener('click', () => {
       dir = -dir;
       turn = { t0: performance.now(), from: yaw, to: VIEW * dir, vFrom: v };
-      el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+      el.classList.remove('dragon-hit'); void el.offsetWidth; el.classList.add('dragon-hit');
     });
 
     function frame(now) {

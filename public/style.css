@@ -709,11 +709,14 @@ a.chapter-tile:hover { border-color: var(--grass); }
 }
 
 /* Easter Egg: Enderdrache (3D-Modell aus CSS-Quadern, siehe dragon.js) */
+/* drop-shadow folgt dem Umriss des Drachen – so leuchtet nur sein Rand, nie ein Kasten */
 .ender-dragon { position: fixed; left: 0; top: 0; z-index: 900; pointer-events: none; perspective: 1100px; transform-origin: 50% 50%; will-change: transform;
-  filter: drop-shadow(0 0 1px rgba(200, 170, 255, .55)) drop-shadow(0 0 10px rgba(150, 60, 255, .35)) drop-shadow(0 10px 8px rgba(0, 0, 0, .5)); }
-.ender-dragon.hit { animation: dragon-hit .5s ease-out; }
+  filter: drop-shadow(0 0 1px rgba(200, 170, 255, .3)) drop-shadow(0 10px 8px rgba(0, 0, 0, .45)); transition: filter .2s; }
+/* Beim Drüberfahren leicht aufleuchten – wie der Pinguin auf der Übersicht */
+.ender-dragon:hover { filter: drop-shadow(0 0 1px rgba(200, 170, 255, .6)) drop-shadow(0 0 14px rgba(179, 136, 255, .45)) drop-shadow(0 10px 8px rgba(0, 0, 0, .45)); }
+.ender-dragon.dragon-hit { animation: dragon-hit .5s ease-out; }
 @keyframes dragon-hit { 0%, 60% { filter: drop-shadow(0 0 2px rgba(255, 60, 60, 1)) drop-shadow(0 0 14px rgba(255, 30, 30, .8)) brightness(1.6) sepia(1) saturate(6) hue-rotate(-50deg); } }
 .ender-dragon .dm { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
 .ender-dragon .dp, .ender-dragon .dc { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
-.ender-dragon .df { position: absolute; left: 0; top: 0; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: auto; }
+.ender-dragon .df { position: absolute; left: 0; top: 0; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: auto; cursor: var(--cursor-click); }
 .ender-p { position: fixed; z-index: 899; pointer-events: none; background: currentColor; box-shadow: 0 0 6px currentColor; }
