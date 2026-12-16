@@ -1,10 +1,11 @@
-# Holt alle 15 Minuten die Statistiken per FTP von G-Portal und
+# Holt alle 10 Minuten die Statistiken per FTP von G-Portal und
 # veröffentlicht das Dashboard auf GitHub Pages.
 name: Sync & Deploy
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Krumme Minuten statt :00/:10/…, weil GitHub zu runden Zeiten überlastet ist und Läufe auslässt
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
   push:
     branches: [main]

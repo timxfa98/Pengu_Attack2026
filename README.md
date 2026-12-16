@@ -78,7 +78,7 @@ Mit echten Daten: `.env.example` nach `.env` kopieren, die FTP-Daten eintragen u
 4. Unter **Actions → Sync & Deploy → Run workflow** einmal manuell starten.
 
 Danach ist das Dashboard unter `https://<dein-name>.github.io/<repo>/` erreichbar und wird
-automatisch etwa alle 15 Minuten aktualisiert. Hinweis: GitHub führt geplante Workflows manchmal
+automatisch etwa alle 10 Minuten aktualisiert. Hinweis: GitHub führt geplante Workflows manchmal
 mit einigen Minuten Verspätung aus.
 
 **Alternative:** Wer schnellere Updates will, kann `npm start` auf einem eigenen kleinen Server
