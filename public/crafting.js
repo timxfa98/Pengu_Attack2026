@@ -291,6 +291,12 @@ async function renderCrafting() {
     renderCraftGrid(grid, count);
   }
   const panel = $('#craft-panel');
+  if (!panel.dataset.fit) {
+    panel.dataset.fit = '1';
+    const fit = () => panel.style.setProperty('--panel-top', `${Math.min(90, innerHeight - panel.offsetHeight - 16)}px`);
+    new ResizeObserver(fit).observe(panel);
+    addEventListener('resize', fit);
+  }
   if (sel && MP.items[sel]) {
     fill(panel, itemDetail(sel));
     document.querySelectorAll('#crafting .mc-slot.selected').forEach((n) => n.classList.remove('selected'));

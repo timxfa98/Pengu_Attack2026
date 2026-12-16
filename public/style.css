@@ -523,7 +523,7 @@ a.has-tip { cursor: var(--cursor-click); }
 
 /* ---------- Reiter Crafting ---------- */
 .craft-layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; align-items: start; }
-.craft-panel { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow: auto; }
+.craft-panel { position: sticky; top: var(--panel-top, 90px); min-width: 0; }
 .craft-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
 .craft-search { flex: 1 1 260px; }
 .craft-search input, .craft-tools select, .wiki-search input {
@@ -672,9 +672,38 @@ a.chapter-tile:hover { border-color: var(--grass); }
 
 /* ---------- Crafting: größere Symbole, breiteres Raster ---------- */
 #view-crafting { max-width: 1800px; }
-.craft-layout { grid-template-columns: minmax(0, 1fr) 400px; }
+.craft-layout { grid-template-columns: minmax(0, 1fr) 520px; }
 .craft-grid .slot-grid { gap: 2px; }
 .craft-grid .mc-slot { width: 54px; height: 54px; }
 .craft-grid .mc-slot .mi { font-size: 40px; }
 .chip .chip-n { margin-left: 6px; opacity: .65; font-size: .85em; }
 @media (max-width: 600px) { .craft-grid .mc-slot { width: 46px; height: 46px; } .craft-grid .mc-slot .mi { font-size: 34px; } }
+
+/* ---------- Crafting: Rezeptanzeige größer, ohne eigene Scrollbalken ---------- */
+#craft-panel .mc-slot { width: 60px; height: 60px; }
+#craft-panel .mc-slot .mi { font-size: 44px; }
+#craft-panel .mc-slot .count { font-size: 19px; right: 2px; }
+#craft-panel .mc-slot.big { width: 76px; height: 76px; }
+#craft-panel .mc-slot.big .mi { font-size: 58px; }
+#craft-panel .mc-grid { grid-template-columns: repeat(3, 60px); }
+#craft-panel .mc-row { max-width: 360px; }
+#craft-panel .mc-craft { gap: 24px; }
+#craft-panel .mc-arrow { transform: scale(1.4); margin: 0 6px; }
+#craft-panel .mc-window { padding: 14px 18px 16px; max-width: 100%; }
+#craft-panel .mc-window-title { font-size: 19px; margin-bottom: 12px; }
+#craft-panel .mc-recipe-id { font-size: 12px; overflow-wrap: anywhere; }
+#craft-panel .item-head h2 { font-size: 26px; }
+#craft-panel .other-recipes { gap: 18px; }
+#craft-panel .detail-block .slot-grid .mc-slot { width: 52px; height: 52px; }
+#craft-panel .detail-block .slot-grid .mc-slot .mi { font-size: 38px; }
+@media (max-width: 1200px) { .craft-layout { grid-template-columns: minmax(0, 1fr) 460px; } }
+@media (max-width: 600px) {
+  #craft-panel .mc-slot { width: 50px; height: 50px; } #craft-panel .mc-slot .mi { font-size: 36px; }
+  #craft-panel .mc-grid { grid-template-columns: repeat(3, 50px); }
+  #craft-panel .mc-craft { gap: 14px; } #craft-panel .mc-arrow { transform: none; margin: 0; }
+}
+/* Schmale Fenster: Liste und Rezept untereinander, Rezept zuerst (muss nach den Spaltenbreiten oben stehen) */
+@media (max-width: 900px) {
+  .craft-layout { grid-template-columns: minmax(0, 1fr); }
+  .craft-panel { position: static; order: -1; }
+}
