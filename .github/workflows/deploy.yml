@@ -1,12 +1,21 @@
 # Holt alle 20 Minuten die Statistiken per FTP von G-Portal und
 # veröffentlicht das Dashboard auf GitHub Pages.
 name: Sync & Deploy
+# Name in der Actions-Liste: bei Start über Button, Cloudflare-Zeitplan oder Modpack-Lauf mit Auslöser.
+# Bei Push und GitHub-Zeitplan bleibt der Ausdruck leer, dann zeigt GitHub wie gewohnt die Commit-Nachricht.
+run-name: ${{ inputs.source && format('Sync & Deploy · {0}', inputs.source) || ' ' }}
 
 on:
   schedule:
     # Krumme Minuten statt :00/:10/…, weil GitHub zu runden Zeiten überlastet ist und Läufe auslässt
     - cron: '3,23,43 * * * *'
   workflow_dispatch:
+    inputs:
+      source:
+        description: 'Auslöser (wird in der Liste der Läufe angezeigt)'
+        required: false
+        default: 'Manuell (GitHub)'
+        type: string
   push:
     branches: [main]
 

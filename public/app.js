@@ -887,7 +887,7 @@ const SyncButton = (() => {
       btn.title = 'Nach jedem Sync gibt es 10 Minuten Pause';
     } else {
       btn.disabled = false;
-      label.textContent = 'Aktualisieren';
+      label.textContent = 'Update';
       btn.title = 'Neueste Daten vom Minecraft-Server holen';
     }
   }

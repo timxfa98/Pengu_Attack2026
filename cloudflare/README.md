@@ -48,6 +48,18 @@ Im Browser `https://penguattack-sync.deinname.workers.dev/status` öffnen. Erwar
 Die Worker-Adresse (sie ist nicht geheim) in `config.json` bei `"syncEndpoint"` eintragen und pushen.
 Nach dem nächsten Sync erscheint der Button auf der Übersicht. Ohne eingetragene Adresse bleibt er unsichtbar.
 
+## Nachverfolgen
+- **Verlaufsseite:** `https://penguattack-sync.timfalchi.workers.dev/` zeigt die letzten 25 Syncs mit Auslöser
+  (Button, Zeitplan, Code-Update, Modpack-Daten), Start, Ende, Dauer und Ergebnis. Laufende Syncs zählen live mit.
+- **Cloudflare → Worker → Observability:** Mitschrift des Workers, z. B. „▶ Sync gestartet – Auslöser: Button“
+  oder „⏭ Zeitplan übersprungen – Cooldown bis 13:26:37“.
+- **Cloudflare → Worker → Settings → Trigger Events → View events:** die letzten 100 Zeitplan-Aufrufe (Uhrzeit in UTC).
+- **GitHub → Actions:** jeder Lauf, bei Start über den Worker mit Auslöser im Namen, z. B. „Sync & Deploy · Button“.
+
+## Worker-Code aktualisieren
+Wenn sich `cloudflare/worker.js` ändert: Cloudflare → Worker → **Edit code** → alles ersetzen → **Deploy**.
+Token und Zeitplan bleiben dabei erhalten.
+
 ## Wenn das Token abläuft
 Neues Token wie in Schritt 1 erstellen und in Schritt 4 den Wert von `GITHUB_TOKEN` ersetzen.
 Bis dahin zeigt der Button „Update nicht erreichbar“.

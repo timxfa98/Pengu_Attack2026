@@ -65,6 +65,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Seite neu bauen
-        run: gh workflow run deploy.yml --ref main
+        run: gh workflow run deploy.yml --ref main -f source=Modpack-Daten
         env:
           GH_TOKEN: ${{ github.token }}
