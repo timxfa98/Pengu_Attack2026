@@ -840,9 +840,12 @@ $('#search').addEventListener('keydown', (e) => {
 });
 
 // ---------- Laden ----------
+let loadTimer = 0;
 async function load(first = false) {
+  clearTimeout(loadTimer);
   try {
-    const res = await fetch('data/stats.json', { cache: 'no-store' });
+    // ?t= umgeht auch den Zwischenspeicher von GitHub Pages, damit neue Daten sofort ankommen
+    const res = await fetch(`data/stats.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
     data = await res.json();
     metrics = Object.fromEntries(data.metrics.map((m) => [m.key, m]));
@@ -853,13 +856,99 @@ async function load(first = false) {
     renderOverview(first);
     if (first) Intro.ready();
     route();
+    SyncButton.init(data.syncEndpoint);
   } catch (err) {
     $('#updated').textContent = 'Daten konnten nicht geladen werden';
     if (first) Intro.ready();
     console.error(err);
   }
-  setTimeout(load, (data?.refreshSeconds || 60) * 1000);
+  loadTimer = setTimeout(load, (data?.refreshSeconds || 60) * 1000);
 }
+
+// ---------- Update-Button: startet über den Vermittler (cloudflare/worker.js) einen Sync ----------
+// Die Seite selbst kennt kein GitHub-Token. Der Vermittler startet den Workflow, meldet ob gerade ein
+// Sync läuft und erzwingt den Cooldown von 10 Minuten nach dem letzten Sync für alle Besucher.
+const SyncButton = (() => {
+  const btn = $('#sync-btn'), label = $('#sync-label');
+  let api = '', st = null, skew = 0, clickedAt = 0, wasRunning = false, pollTimer = 0, tick = 0;
+  const now = () => Date.now() + skew; // Uhrzeit des Vermittlers
+  const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+  function render() {
+    btn.classList.toggle('busy', Boolean(st?.running));
+    if (!st) { btn.disabled = true; label.textContent = 'Update nicht erreichbar'; btn.title = 'Der Update-Dienst antwortet gerade nicht'; return; }
+    if (st.running) {
+      btn.disabled = true;
+      label.textContent = `Sync läuft … ${st.startedAt ? mmss(now() - st.startedAt) : ''}`.trim();
+      btn.title = 'Die neuesten Daten werden gerade vom Server geholt (dauert etwa 1–2 Minuten)';
+    } else if (st.cooldownUntil > now()) {
+      btn.disabled = true;
+      label.textContent = `Wieder in ${mmss(st.cooldownUntil - now())}`;
+      btn.title = 'Nach jedem Sync gibt es 10 Minuten Pause';
+    } else {
+      btn.disabled = false;
+      label.textContent = 'Aktualisieren';
+      btn.title = 'Neueste Daten vom Minecraft-Server holen';
+    }
+  }
+
+  // Nach dem Sync die neuen Daten laden; GitHub Pages braucht manchmal ein paar Sekunden länger
+  async function refreshData(tries = 6) {
+    const before = data?.generatedAt;
+    await load();
+    if (data?.generatedAt === before && tries > 1) setTimeout(() => refreshData(tries - 1), 8000);
+  }
+
+  async function poll() {
+    clearTimeout(pollTimer);
+    try {
+      const r = await fetch(`${api}/status`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      st = await r.json();
+      skew = st.now - Date.now();
+    } catch { st = null; }
+    // Gerade geklickt, GitHub zeigt den Lauf aber noch nicht an → weiter als „läuft“ anzeigen
+    if (st && !st.running && clickedAt && st.finishedAt < clickedAt && Date.now() - clickedAt < 120000) {
+      Object.assign(st, { running: true, startedAt: clickedAt });
+    }
+    if (st && wasRunning && !st.running) { clickedAt = 0; refreshData(); }
+    wasRunning = Boolean(st?.running);
+    render();
+    pollTimer = setTimeout(poll, st?.running ? 5000 : document.hidden ? 300000 : 60000);
+  }
+
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    clickedAt = Date.now();
+    st = { ...st, running: true, startedAt: now(), cooldownUntil: null };
+    wasRunning = true;
+    render();
+    try {
+      const r = await fetch(`${api}/sync`, { method: 'POST', cache: 'no-store' });
+      const body = await r.json().catch(() => ({}));
+      if (r.status === 429) { clickedAt = 0; wasRunning = false; st = body; skew = body.now - Date.now(); }
+    } catch { /* Status-Abfrage klärt es */ }
+    setTimeout(poll, 3000);
+  });
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && api) poll(); });
+
+  return {
+    init(endpoint) {
+      const url = (endpoint || '').replace(/\/+$/, '');
+      btn.hidden = !url;
+      if (url === api) return;
+      api = url;
+      clearInterval(tick);
+      clearTimeout(pollTimer);
+      if (!url) return; // kein Vermittler eingetragen → Button bleibt unsichtbar
+      tick = setInterval(() => { if (st) render(); }, 1000); // Sekunden-Anzeige weiterzählen
+      poll();
+    },
+  };
+})();
+
 load(true);
 
 // ---------- Mauszeiger: Spitzhacke schlägt beim Klick zu ----------

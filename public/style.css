@@ -126,6 +126,15 @@ h3 { font-family: var(--pixel); font-size: 19px; font-weight: 500; margin: 0 0 1
 .dot { width: 8px; height: 8px; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 2s infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
 .badge { font-family: var(--pixel); font-size: 13px; background: var(--gold); color: #000; padding: 2px 8px; clip-path: var(--notch-sm); }
+/* Update-Button neben dem Datenstand */
+.sync-btn { display: inline-flex; align-items: center; gap: 6px; font: 13px var(--pixel); color: var(--text); background: var(--surface-2); border: 1px solid var(--border); padding: 3px 10px 3px 8px; clip-path: var(--notch-sm); transition: background .15s, color .15s, opacity .15s; }
+.sync-btn:hover:not(:disabled) { background: var(--grass); color: #10140d; }
+.sync-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sync-btn:disabled { opacity: .5; filter: grayscale(1); cursor: var(--cursor); }
+.sync-btn .sync-ico { display: inline-block; font-size: 15px; line-height: 1; }
+.sync-btn.busy .sync-ico { animation: sync-spin 1s linear infinite; }
+@keyframes sync-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sync-btn.busy .sync-ico { animation: none; } }
 .hero h1 {
   font-family: var(--pixel);
   font-weight: 700;
