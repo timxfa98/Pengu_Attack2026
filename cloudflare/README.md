@@ -2,7 +2,7 @@
 
 Der Button „Aktualisieren“ auf der Übersicht startet über einen kleinen Vermittler bei Cloudflare den
 Workflow „Sync & Deploy“. Nur der Vermittler kennt das GitHub-Token, die Webseite selbst nicht.
-Er erzwingt außerdem den Cooldown von 10 Minuten nach dem letzten Sync.
+Er erzwingt außerdem den Cooldown von 2 Minuten nach dem letzten Sync (`COOLDOWN_MS` oben in `worker.js`).
 
 Einmalig, etwa 10 Minuten. Das Token erstellst nur du und gibst es nirgendwo weiter, auch nicht im Chat.
 
@@ -34,7 +34,7 @@ GitHubs eigener Zeitplan lässt viele Läufe aus. Der Worker kann das übernehme
 1. Im Worker: **Settings → Trigger Events** (bzw. „Triggers“) → **Add → Cron Trigger**
 2. Ausdruck: `*/20 * * * *` (alle 20 Minuten) → speichern.
 
-Läuft gerade ein Sync oder ist der letzte jünger als 10 Minuten, überspringt der Worker den Termin.
+Läuft gerade ein Sync oder ist der letzte jünger als der Cooldown, überspringt der Worker den Termin.
 Damit ist cron-job.org nicht mehr nötig.
 
 ## 6. Testen

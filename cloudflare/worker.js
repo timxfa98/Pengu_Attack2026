@@ -5,7 +5,7 @@
 // Status und erzwingt den Cooldown – auch für alle, die den Button umgehen.
 //
 //   GET  /        → Verlaufsseite: die letzten Syncs mit Auslöser, Start, Ende, Dauer und Ergebnis
-//   GET  /status  → { running, startedAt, finishedAt, cooldownUntil, now }
+//   GET  /status  → { running, startedAt, finishedAt, cooldownUntil, cooldownMs, now }
 //   POST /sync    → startet den Sync (202), sonst 409 (läuft schon) oder 429 (Cooldown)
 //
 // Optional als Zeitplan („Cron Trigger“ im Worker, z. B. alle 20 Minuten): zuverlässiger als GitHubs
@@ -18,7 +18,7 @@
 const REPO = 'timxfa98/Pengu_Attack2026';
 const WORKFLOW = 'deploy.yml';
 const DASHBOARD = 'https://timxfa98.github.io/Pengu_Attack2026/';
-const COOLDOWN_MS = 10 * 60 * 1000; // 10 Minuten nach dem letzten Sync
+const COOLDOWN_MS = 2 * 60 * 1000; // 2 Minuten nach dem letzten Sync (der Button zeigt die Dauer von hier an)
 const ORIGINS = ['https://timxfa98.github.io', 'http://localhost:8080'];
 
 function gh(env, path, init = {}) {
@@ -57,6 +57,7 @@ async function readStatus(env) {
     startedAt: active ? Date.parse(active.run_started_at || active.created_at) : null,
     finishedAt,
     cooldownUntil: active ? null : finishedAt + COOLDOWN_MS,
+    cooldownMs: COOLDOWN_MS,
     now: Date.now(),
   };
 }

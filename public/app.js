@@ -867,7 +867,7 @@ async function load(first = false) {
 
 // ---------- Update-Button: startet über den Vermittler (cloudflare/worker.js) einen Sync ----------
 // Die Seite selbst kennt kein GitHub-Token. Der Vermittler startet den Workflow, meldet ob gerade ein
-// Sync läuft und erzwingt den Cooldown von 10 Minuten nach dem letzten Sync für alle Besucher.
+// Sync läuft und erzwingt den Cooldown nach dem letzten Sync (Dauer legt der Vermittler fest) für alle Besucher.
 const SyncButton = (() => {
   const btn = $('#sync-btn'), label = $('#sync-label');
   let api = '', st = null, skew = 0, clickedAt = 0, wasRunning = false, pollTimer = 0, tick = 0;
@@ -884,7 +884,8 @@ const SyncButton = (() => {
     } else if (st.cooldownUntil > now()) {
       btn.disabled = true;
       label.textContent = `Wieder in ${mmss(st.cooldownUntil - now())}`;
-      btn.title = 'Nach jedem Sync gibt es 10 Minuten Pause';
+      const min = Math.round((st.cooldownMs || 600000) / 60000);
+      btn.title = `Nach jedem Sync gibt es ${min === 1 ? 'eine Minute' : `${min} Minuten`} Pause`;
     } else {
       btn.disabled = false;
       label.textContent = 'Update';
