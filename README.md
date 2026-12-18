@@ -53,7 +53,7 @@ Alles steht im G-Portal-Webinterface beim Server unter **FTP-Zugang**:
 | FTP-Passwort | `FTP_PASSWORD` |
 
 Außerdem in `config.json`:
-- `worldName`: Name des Weltordners (steht als `level-name` in der `server.properties`, Standard `world`)
+- `worldName`: Ersatz-Name des Weltordners. Normalerweise liest der Sync ihn selbst aus `level-name` in der `server.properties`; dieser Wert gilt nur, wenn dort keiner steht
 - `remoteDir`: Ordner, in dem die Serverdateien liegen, wenn man sich per FTP verbindet (meist `/`)
 
 ## Crafting und Wiki

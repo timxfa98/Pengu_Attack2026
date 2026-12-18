@@ -96,6 +96,19 @@ async function locateServer(client) {
   throw new Error(`server.properties nicht gefunden. Gefunden: ${seen.slice(0, 4).join(' ')}`);
 }
 
+// Weltordner zur level-name aus der server.properties suchen (Groß-/Kleinschreibung egal)
+async function findWorld(client, root, levelName) {
+  const dirs = (await client.list(root)).filter((e) => e.isDirectory);
+  const hit = dirs.find((e) => e.name === levelName) || dirs.find((e) => e.name.toLowerCase() === levelName.toLowerCase());
+  if (hit) return path.posix.join(root, hit.name);
+  const candidates = dirs.map((e) => e.name).filter((n) => !n.startsWith('.') && !SKIP_DIRS.has(n));
+  const err = new Error(`Weltordner "${levelName}" nicht gefunden (level-name in der server.properties). `
+    + `Ordner im Serververzeichnis "${root}": ${candidates.join(', ') || '–'}. `
+    + 'Nach einer Umbenennung legt der Server den Ordner erst beim nächsten Start an – bis dahin bleibt der letzte Stand online.');
+  err.noRetry = true; // erneut versuchen bringt hier nichts
+  throw err;
+}
+
 async function readLevelName(client, root) {
   const file = path.join(CACHE, 'server.properties');
   await client.downloadTo(file, path.posix.join(root, 'server.properties'));
@@ -138,7 +151,7 @@ async function download() {
     try {
       return await downloadOnce();
     } catch (err) {
-      if (i >= tries || /müssen gesetzt sein|530|Login/i.test(err.message)) throw err;
+      if (i >= tries || err.noRetry || /müssen gesetzt sein|530|Login/i.test(err.message)) throw err;
       console.log(`${process.env.GITHUB_ACTIONS ? '::warning title=Sync::' : '  '}FTP-Versuch ${i} abgebrochen (${err.message}) – neuer Versuch`);
       await new Promise((r) => setTimeout(r, 10000 * i));
     }
@@ -169,7 +182,7 @@ async function downloadOnce() {
     fs.rmSync(CACHE, { recursive: true, force: true });
     fs.mkdirSync(CACHE, { recursive: true });
     const root = await locateServer(client);
-    const world = path.posix.join(root, await readLevelName(client, root));
+    const world = await findWorld(client, root, await readLevelName(client, root));
     console.log(`${process.env.GITHUB_ACTIONS ? '::notice title=Sync::' : '  '}Server gefunden in "${root}", Welt: "${world}"`);
     // Ältere Versionen speichern Spielerdaten in <welt>/stats, neuere in <welt>/players/stats.
     // Den Ordner legt Minecraft erst an, wenn ein Spieler auf dem Server war.
@@ -280,7 +293,7 @@ async function sync({ demo = false } = {}) {
   return data;
 }
 
-module.exports = { sync, connect, locateServer, downloadTree };
+module.exports = { sync, connect, locateServer, downloadTree, findWorld };
 
 if (require.main === module) {
   sync({ demo: process.argv.includes('--demo') }).catch((err) => {

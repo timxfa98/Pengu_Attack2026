@@ -1,6 +1,6 @@
 {
   "remoteDir": "/",
-  "worldName": "world",
+  "worldName": "mrp",
   "port": 8080,
   "syncSeconds": 300,
   "refreshSeconds": 60,

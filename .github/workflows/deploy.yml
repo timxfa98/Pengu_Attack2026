@@ -50,14 +50,14 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SECURE: ${{ secrets.FTP_SECURE }}
-      # FTP nicht erreichbar (z. B. weil gerade der Workflow „Modpack-Daten“ Mod-Jars lädt und G-Portal
-      # keine zweite Verbindung zulässt): letzten veröffentlichten Stand nehmen, damit Code-Änderungen trotzdem live gehen
+      # Sync fehlgeschlagen (z. B. FTP nicht erreichbar, weil gerade der Workflow „Modpack-Daten“ Mod-Jars lädt, oder
+      # Weltordner fehlt): letzten veröffentlichten Stand nehmen, damit Code-Änderungen trotzdem live gehen
       - name: Letzten Statistik-Stand übernehmen
         if: steps.sync.outcome == 'failure'
         run: |
           mkdir -p public/data
           curl -fsSL "https://timxfa98.github.io/Pengu_Attack2026/data/stats.json" -o public/data/stats.json
-          echo "::warning title=Sync::FTP nicht erreichbar – Seite mit dem letzten Statistik-Stand veröffentlicht"
+          echo "::warning title=Sync::Keine neuen Daten (Grund siehe „Sync fehlgeschlagen“) – Seite mit dem letzten Statistik-Stand veröffentlicht"
       # Rezepte, Texturen und Wiki-Daten aus dem Branch „modpack-data“ (erzeugt vom Workflow „Modpack-Daten“)
       - name: Modpack-Daten einbinden
         continue-on-error: true
