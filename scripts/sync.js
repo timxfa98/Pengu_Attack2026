@@ -216,9 +216,20 @@ async function downloadOnce() {
       // Kapitelgruppen (Reihenfolge und Überschriften im Questbuch)
       await client.downloadTo(path.join(ftb, 'chapter_groups.json5'), path.posix.join(quests, 'chapter_groups.json5')).catch(() => {});
     }
+    return path.posix.basename(world); // Name des Weltordners, z. B. "mrp"
   } finally {
     client.close();
   }
+}
+
+// Stammt der letzte Stand aus einer anderen Welt, beginnen Verlauf, Meilensteine und Live-Feed neu –
+// sonst kämen die Diagramme der alten Welt mit einem Knick auf null weiter.
+function sameWorld(prev, data) {
+  if (!prev || data.demo) return prev;
+  if (String(prev.world || '').toLowerCase() === String(data.world || '').toLowerCase()) return prev;
+  const msg = `Neue Welt "${data.world}" (vorher "${prev.world || 'unbekannt'}") – Verlauf, Meilensteine und Live-Feed starten neu`;
+  console.log(`${process.env.GITHUB_ACTIONS ? '::notice title=Sync::' : '  '}${msg}`);
+  return null;
 }
 
 // Fehlende Namen bei Mojang nachschlagen (klappt nur bei Premium-Accounts / online-mode)
@@ -275,25 +286,26 @@ async function sync({ demo = false } = {}) {
   const namer = makeNamer(lang);
   let entries;
   let modpack = null;
+  let world = 'demo';
   if (demo) {
     entries = demoEntries();
     modpack = demoModpack();
   } else {
-    await download();
+    world = await download();
     entries = await resolveNames(loadFromDisk(CACHE));
     const ftb = path.join(CACHE, 'ftb');
     if (fs.existsSync(ftb)) modpack = readModpack(ftb, { name: config.modpack || 'Modpack', itemName: namer.item, text: namer.text, entityName: namer.entity, advancement: namer.advancement, prettify: namer.prettify });
   }
   // Eigene Titel aus config.json (Spieler-ID -> Liste von Titeln), erscheinen sobald der Spieler auf dem Server war
-  const data = { ...build(entries, { modpack, lang }), demo, refreshSeconds: config.refreshSeconds, syncEndpoint: config.syncEndpoint || '', customTitles: config.titles || {} };
-  addHistory(data, demo ? demoPrevious(data) : await loadPrevious(), namer);
+  const data = { ...build(entries, { modpack, lang }), demo, world, refreshSeconds: config.refreshSeconds, syncEndpoint: config.syncEndpoint || '', customTitles: config.titles || {} };
+  addHistory(data, demo ? demoPrevious(data) : sameWorld(await loadPrevious(), data), namer);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));
   console.log(`  ${data.players.length} Spieler -> ${path.relative(ROOT, OUT)}`);
   return data;
 }
 
-module.exports = { sync, connect, locateServer, downloadTree, findWorld };
+module.exports = { sync, connect, locateServer, downloadTree, findWorld, sameWorld };
 
 if (require.main === module) {
   sync({ demo: process.argv.includes('--demo') }).catch((err) => {
