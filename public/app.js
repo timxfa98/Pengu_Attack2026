@@ -300,11 +300,12 @@ function eventTip(ev) {
 }
 
 // Eigene Titel, vergeben in config.json über die Spieler-ID (UUID, mit oder ohne Bindestriche)
+// Eigene Titel aus config.json – Schlüssel ist der Spielername oder die Spieler-ID (Groß-/Kleinschreibung egal)
 function customTitlesOf(p) {
   const all = data.customTitles || {};
-  const norm = (u) => String(u).toLowerCase().replace(/-/g, '');
-  const key = Object.keys(all).find((k) => norm(k) === norm(p.uuid));
-  return key ? [].concat(all[key]).filter((t) => t && t.title) : [];
+  const norm = (u) => String(u || '').toLowerCase().replace(/-/g, '');
+  const mine = new Set([norm(p.uuid), norm(p.name)]);
+  return Object.keys(all).filter((k) => mine.has(norm(k))).flatMap((k) => [].concat(all[k])).filter((t) => t && t.title);
 }
 function customTitleTip(t) {
   return [T.title(`Titel „${t.title}“`, t.color || 'var(--gold)'), t.desc ? T.line(t.desc) : null, T.line('Persönlicher Titel – vom Server vergeben.', 'muted')];

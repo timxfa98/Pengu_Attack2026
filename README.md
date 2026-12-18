@@ -54,6 +54,7 @@ Alles steht im G-Portal-Webinterface beim Server unter **FTP-Zugang**:
 
 Außerdem in `config.json`:
 - `worldName`: Ersatz-Name des Weltordners. Normalerweise liest der Sync ihn selbst aus `level-name` in der `server.properties`; dieser Wert gilt nur, wenn dort keiner steht
+- `titles`: eigene Titel für einzelne Spieler. Schlüssel ist der Spielername oder die Spieler-ID, Wert eine Liste aus `title`, `desc` (Text beim Drüberfahren), `color` und `icon`. Der Titel erscheint, sobald der Spieler auf dem Server war
 - `remoteDir`: Ordner, in dem die Serverdateien liegen, wenn man sich per FTP verbindet (meist `/`)
 
 ## Crafting und Wiki
